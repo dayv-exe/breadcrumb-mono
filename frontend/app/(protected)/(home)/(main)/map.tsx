@@ -236,7 +236,7 @@ export default function MapScreen() {
               alignItems: "center",
               justifyContent: 'space-between',
               paddingHorizontal: 15,
-              marginBottom: 10,
+              marginBottom: 15,
             }}
           >
             <CustomLabel width="auto" padding={0} adaptToTheme labelText={"Map"} fontSize={27} customStyle={{

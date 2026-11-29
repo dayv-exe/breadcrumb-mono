@@ -1,10 +1,10 @@
 import { SelectedLocation } from "@/api/models/locationTypes";
 import { RetrieveResponse } from "@/api/models/placeSearch";
-import { DEFAULT_ZOOM_LEVEL } from "@/constants/appConstants";
 import { Colors } from "@/constants/Colors";
 import { convertCoordinatesToNumberTuple, convertNumberTupleToCoordinates } from "@/constants/mapFunctions";
 import { useColorScheme } from "@/hooks/useColorScheme.web";
 import { showSettingsAlert } from "@/utils/helpers";
+import { pitchForCurrentZoom } from "@/utils/mapHelpers";
 import { Coordinates, useLocationStore } from "@/utils/useLocationStore";
 import Mapbox, { Images, ShapeSource, SymbolLayer } from "@rnmapbox/maps";
 import circle from "@turf/circle";
@@ -213,23 +213,16 @@ export default function CustomMap({
 
   const previousZoomRef = useRef<number | undefined>(undefined)
   const lockPitchRef = useRef<boolean>(false)
-  const MIN_ZOOM = DEFAULT_ZOOM_LEVEL
-  const MAX_ZOOM = 22
-  const MAX_PITCH = 45
-  const MIN_PITCH = 0
 
-  const pitchForCurrentZoom = (zoom: number) => {
-    const t = Math.min(Math.max((zoom - MIN_ZOOM) / (MAX_ZOOM - MIN_ZOOM), 0), 1)
-    return MIN_PITCH + t * (MAX_PITCH - MIN_PITCH)
-  }
-
-  const updatePitch = async (zoom: number) => {
+  const updatePitch = async () => {
+    const zoom = await mapRef?.current?.getZoom() ?? 0
     if (previousZoomRef.current === zoom || lockPitchRef.current) return
     previousZoomRef.current = zoom
     const newPitch = pitchForCurrentZoom(zoom)
 
     cameraRef?.current?.setCamera({
       pitch: newPitch,
+      animationDuration: 0,
     })
   }
 
@@ -261,6 +254,7 @@ export default function CustomMap({
             onMapIdle?.(e)
           }}
           onTouchMove={async () => {
+            // updatePitch()
           }}
           onCameraChanged={async e => {
 
@@ -649,7 +643,7 @@ export default function CustomMap({
               style={{
                 textField: ["concat", ["to-string", ["get", "totalMedia"]]],
                 textHaloWidth: 5,
-                textHaloColor: "rgba(0, 0, 0, .5)",
+                textHaloColor: "rgba(0, 0, 0, 1)",
                 textSize: 14,
                 textColor: "white",
                 textAnchor: "top-right",

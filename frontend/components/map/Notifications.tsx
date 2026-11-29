@@ -44,7 +44,7 @@ export default function Notifications({ onHideNotifications }: props) {
         onLayout={onCenterLayout}
       >
         {/* <CustomLabel adaptToTheme fontSize={32} labelText="👍" /> */}
-        <CustomLabel adaptToTheme fontSize={16} fade labelText="Notification will appear here" />
+        <CustomLabel adaptToTheme fontSize={16} fade labelText="Notifications will appear here" />
       </View>
     </View>
   )
