@@ -37,10 +37,15 @@ type PresignUrlInput struct {
 	ContentType string
 }
 
-func (h *s3Helper) PresignUrl(input PresignUrlInput) (*s3.PresignedPostRequest, error) {
+func (h *s3Helper) PresignUrl(input PresignUrlInput, maxFileSize *int) (*s3.PresignedPostRequest, error) {
 	if strings.TrimSpace(input.Key) == "" {
 		return nil, fmt.Errorf("Cannot sign an empty key")
 	}
+
+	if maxFileSize == nil {
+		maxFileSize = aws.Int(constants.MAX_UPLOAD_SIZE)
+	}
+
 	presignClient := s3.NewPresignClient(utils.GetDependencies().S3Client)
 	return presignClient.PresignPostObject(h.Ctx, &s3.PutObjectInput{
 		Bucket:      aws.String(utils.GetDependencies().BucketName),
@@ -49,7 +54,8 @@ func (h *s3Helper) PresignUrl(input PresignUrlInput) (*s3.PresignedPostRequest, 
 	}, func(po *s3.PresignPostOptions) {
 		po.Expires = constants.PRESIGNED_URL_EXPIRY * time.Minute
 		po.Conditions = []any{
-			[]any{"content-length-range", 0, constants.MAX_UPLOAD_SIZE},
+			[]any{"content-length-range", 1, *maxFileSize},
+			[]any{"eq", "$Content-Type", input.ContentType},
 		}
 	})
 }

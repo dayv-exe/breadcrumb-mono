@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"backend/constants"
 	"backend/helpers"
 	"backend/models"
 	"backend/utils"
@@ -9,6 +10,7 @@ import (
 	"strings"
 
 	"github.com/aws/aws-lambda-go/events"
+	"github.com/aws/aws-sdk-go-v2/aws"
 )
 
 func HandlePresignProfilePictureUrl(ctx context.Context, req events.APIGatewayV2HTTPRequest) (events.APIGatewayV2HTTPResponse, error) {
@@ -40,6 +42,7 @@ func HandlePresignProfilePictureUrl(ctx context.Context, req events.APIGatewayV2
 	// sign the url
 	presignedProfilePictureUpload, err := s3Helper.PresignUrl(
 		helpers.PresignUrlInput{Key: profilePicture.Key, ContentType: profilePicture.ContentType},
+		aws.Int(constants.MAX_PROFILE_PICTURE_SIZE),
 	)
 	if err != nil {
 		return models.ServerSideErrorResponse("Failed to generate upload url for profile picture", err), nil
@@ -65,6 +68,7 @@ func HandlePresignProfilePictureUrl(ctx context.Context, req events.APIGatewayV2
 		// sign the key
 		presignedThumbnailUpload, err := s3Helper.PresignUrl(
 			helpers.PresignUrlInput{Key: thumbnail.Key, ContentType: thumbnail.ContentType},
+			aws.Int(constants.MAX_PROFILE_PICTURE_THUMBNAIL_SIZE),
 		)
 		if err != nil {
 			return models.ServerSideErrorResponse("Failed to generate upload url for thumbnail", err), nil

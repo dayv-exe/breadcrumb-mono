@@ -2,6 +2,9 @@ package constants
 
 import "time"
 
+const kib = 1 << 10
+const mib = 1 << 20
+
 const (
 	MIN_AGE                             = 13
 	MAX_AGE                             = 120
@@ -21,15 +24,17 @@ const (
 	NAME_CHANGE_DELAY                   = 3  // days
 	DRAFT_MEDIA_TTL                     = 6 * time.Hour
 	USER_LOCATION_TTL                   = 6 * time.Hour
-	BIRTHDATE_CHANGE_DELAY              = 3                  // days
-	EMAIL_CHANGE_DELAY                  = 21                 // days
-	MAX_FRIENDS                         = 258                // friends
-	MAX_UPLOAD_AMOUNT                   = 2                  // items
-	MAX_UPLOAD_SIZE                     = (50 * 1024) * 1024 // 50 MB
-	MAP_ZOOM_SMALL                      = 10                 // for geo hashing
-	MAP_ZOOM_MID                        = 7                  // for geo hashing
-	MAP_ZOOM_BIG                        = 2                  // for geo hashing
-	MAP_ZOOM_VBIG                       = 0                  // for geo hashing
+	BIRTHDATE_CHANGE_DELAY              = 3         // days
+	EMAIL_CHANGE_DELAY                  = 21        // days
+	MAX_FRIENDS                         = 258       // friends
+	MAX_UPLOAD_AMOUNT                   = 2         // items
+	MAX_UPLOAD_SIZE                     = 50 * mib  // 50 MB
+	MAX_PROFILE_PICTURE_SIZE            = 200 * kib // 200 KB
+	MAX_PROFILE_PICTURE_THUMBNAIL_SIZE  = 20 * kib  // 20 KB
+	MAP_ZOOM_SMALL                      = 10        // for geo hashing
+	MAP_ZOOM_MID                        = 7         // for geo hashing
+	MAP_ZOOM_BIG                        = 2         // for geo hashing
+	MAP_ZOOM_VBIG                       = 0         // for geo hashing
 	LOCATION_TYPE_MINE                  = "gps"
 	LOCATION_TYPE_NONE                  = "none" // crumb visibility is global
 	LOCATION_TYPE_LABEL                 = "label"
@@ -43,7 +48,7 @@ const (
 	MAPBOX_PLACE_SEARCH_LIMIT           = 10
 	MAILBOX_SENT                        = "sent"
 	MAILBOX_RECEIVED                    = "received"
-	MIN_ALLOWED_DISTANCE_OFFSET         = 50    // meters // the min allowed difference between cur user location and last known location before we have to check for location spoofing
+	MIN_ALLOWED_DISTANCE_OFFSET         = 25    // meters // the min allowed difference between cur user location and last known location before we have to check for location spoofing
 	MAX_USER_TRAVEL_SPEED_METERS_SECOND = 22.35 // how fast a user can realistically travel between to points greater than min allowed distance offset
 	LIVE_EVENT_CHANNEL                  = "/live/"
 	DEFAULT_MEDIA_DIR                   = "uploads/unprocessed"

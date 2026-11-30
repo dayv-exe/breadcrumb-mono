@@ -49,6 +49,7 @@ func HandlePresignMediaUrl(ctx context.Context, req events.APIGatewayV2HTTPReque
 		// sign the url
 		presignedMediaUploads, err := s3Helper.PresignUrl(
 			helpers.PresignUrlInput{Key: media.Key, ContentType: media.ContentType},
+			nil,
 		)
 		if err != nil {
 			return models.ServerSideErrorResponse("Failed to generate upload url for media", err), nil
@@ -74,6 +75,7 @@ func HandlePresignMediaUrl(ctx context.Context, req events.APIGatewayV2HTTPReque
 			// sign the key
 			presignedThumbnailUpload, err := s3Helper.PresignUrl(
 				helpers.PresignUrlInput{Key: thumbnail.Key, ContentType: thumbnail.ContentType},
+				nil,
 			)
 			if err != nil {
 				return models.ServerSideErrorResponse("Failed to generate upload url for thumbnail", err), nil
