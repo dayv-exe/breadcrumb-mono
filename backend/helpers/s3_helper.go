@@ -55,7 +55,7 @@ func (h *s3Helper) PresignUrl(input PresignUrlInput, maxFileSize *int) (*s3.Pres
 		po.Expires = constants.PRESIGNED_URL_EXPIRY * time.Minute
 		po.Conditions = []any{
 			[]any{"content-length-range", 1, *maxFileSize},
-			[]any{"eq", "$Content-Type", input.ContentType},
+			// []any{"eq", "$Content-Type", input.ContentType},
 		}
 	})
 }

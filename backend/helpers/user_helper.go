@@ -328,5 +328,9 @@ func (u *userHelper) GetProfilePicKeys(userId string) (models.Media, error) {
 		return keys
 	})
 
+	if len(result.Items) == 0 {
+		return models.Media{}, fmt.Errorf("User not found!")
+	}
+
 	return result.Items[0], nil
 }
