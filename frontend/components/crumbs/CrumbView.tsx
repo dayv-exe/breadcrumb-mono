@@ -5,8 +5,8 @@ import { Colors } from "@/constants/theme";
 import { useMediaStore } from "@/utils/mediaStore";
 // import { Image } from "expo-image";
 import { Trash2Icon } from "lucide-react-native";
-import { useState } from "react";
-import { Image, StyleProp, StyleSheet, TextInput, useWindowDimensions, View, ViewStyle } from "react-native";
+import { ComponentRef, useRef, useState } from "react";
+import { Image, StyleProp, StyleSheet, TextInput, TouchableOpacity, useWindowDimensions, View, ViewStyle } from "react-native";
 import { useShallow } from "zustand/shallow";
 import CustomButton from "../buttons/CustomButton";
 import Skeleton from "../skeletons/Skeleton";
@@ -38,6 +38,7 @@ export default function CrumbView(props: props) {
   const size = Math.min(props.size, props.maxSize ?? screenWidth * .8)
   const borderThickness = size / 20
   const borderRadius = borderThickness / 15
+  const captionInputRef = useRef<ComponentRef<typeof TextInput>>(null)
 
   const {
     removeCrumb,
@@ -129,9 +130,11 @@ export default function CrumbView(props: props) {
           <Trash2Icon stroke="white" strokeWidth={2.5} size={20} />
         </CustomButton>}
       </View>
-      <View
+      <TouchableOpacity
+        activeOpacity={1}
         style={{
           width: size,
+          height: size / 4.25,
           backgroundColor: "#FFF",
           flexDirection: "row",
           alignItems: "center",
@@ -139,9 +142,14 @@ export default function CrumbView(props: props) {
           borderBottomEndRadius: borderRadius,
           borderBottomStartRadius: borderRadius,
         }}
+        onPress={() => {
+          if (props.type === "readonly") return
+          captionInputRef.current?.focus()
+        }}
       >
         <TextInput
-          maxLength={50}
+          ref={captionInputRef}
+          maxLength={60}
           readOnly={props.type === "readonly"}
           value={caption}
           onFocus={props.type === "preview" ? props.onCaptionFocus : undefined}
@@ -154,12 +162,11 @@ export default function CrumbView(props: props) {
           placeholder={props.type === "preview" ? "Add caption..." : undefined}
           placeholderTextColor={Colors.light.text + "55"}
           style={{
-            marginTop: borderThickness / 2,
-            textAlignVertical: "top",
+            marginBottom: borderThickness / 2,
+            textAlignVertical: "center",
             textAlign: "center",
             paddingHorizontal: borderThickness,
-            height: size / 4.75,
-            fontSize: size / 20,
+            fontSize: size / 17,
             color: Colors.light.text,
             width: "100%",
           }}
@@ -168,7 +175,7 @@ export default function CrumbView(props: props) {
           returnKeyType="done"
           scrollEnabled={false}
         />
-      </View>
+      </TouchableOpacity>
     </View>
   )
 }
