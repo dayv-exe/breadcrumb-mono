@@ -32,7 +32,7 @@ func HandlePresignProfilePictureUrl(ctx context.Context, req events.APIGatewayV2
 	s3Helper := helpers.NewS3Helper(ctx)
 
 	file := body.Files[0]
-	validFiles := make([]models.ValidPresignedLocalMediaFile, 0)
+	validFiles := make([]models.PresignedMedia, 0)
 	// get the key
 	profilePicture, err := utils.GenerateProfilePictureKey(userid, file.Raw, false)
 	if err != nil {
@@ -49,10 +49,10 @@ func HandlePresignProfilePictureUrl(ctx context.Context, req events.APIGatewayV2
 	}
 
 	// create the file to send back to client
-	presignedMediaFile := models.ValidPresignedFile{
+	presignedMediaFile := models.PresignedFile{
 		FileName:    file.Raw,
 		ContentType: profilePicture.ContentType,
-		MediaKey:    profilePicture.Key,
+		StorageKey:  profilePicture.Key,
 		UploadUrl:   presignedProfilePictureUpload.URL,
 		Fields:      presignedProfilePictureUpload.Values,
 	}
@@ -75,19 +75,19 @@ func HandlePresignProfilePictureUrl(ctx context.Context, req events.APIGatewayV2
 		}
 
 		// add key to be sent
-		presignedThumbnailFile := models.ValidPresignedFile{
+		presignedThumbnailFile := models.PresignedFile{
 			FileName:    file.Thumbnail,
 			ContentType: thumbnail.ContentType,
-			MediaKey:    thumbnail.Key,
+			StorageKey:  thumbnail.Key,
 			UploadUrl:   presignedThumbnailUpload.URL,
 			Fields:      presignedThumbnailUpload.Values,
 		}
 
 		validFiles = append(validFiles,
-			models.ValidPresignedLocalMediaFile{
-				MediaFile:     presignedMediaFile,
-				ThumbnailFile: presignedThumbnailFile,
-				Type:          file.Type,
+			models.PresignedMedia{
+				Raw:       presignedMediaFile,
+				Thumbnail: presignedThumbnailFile,
+				Type:      file.Type,
 			},
 		)
 
@@ -98,9 +98,9 @@ func HandlePresignProfilePictureUrl(ctx context.Context, req events.APIGatewayV2
 	}
 
 	validFiles = append(validFiles,
-		models.ValidPresignedLocalMediaFile{
-			MediaFile: presignedMediaFile,
-			Type:      file.Type,
+		models.PresignedMedia{
+			Raw:  presignedMediaFile,
+			Type: file.Type,
 		},
 	)
 	res := models.PresignResponse{

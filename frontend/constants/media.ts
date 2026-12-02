@@ -8,14 +8,14 @@ export type UploadState = {
   thumbnailStorageKey?: string
 }
 
-export function defaultLocalMediaFileUploadState(): UploadState {
+export function defaultLocalMediaUploadState(): UploadState {
   return {
     error: null,
     status: "pending",
   }
 }
 
-export const createLocalMediaFile = (id: string, rawUri: string, type: MediaType, options?: { width?: number, height?: number, filteredUri?: string, thumbnailUri?: string }): LocalMediaFile => {
+export const createLocalMedia = (id: string, rawUri: string, type: MediaType, options?: { width?: number, height?: number, filteredUri?: string, thumbnailUri?: string }): LocalMedia => {
   return {
     id: id,
     filtered: options?.filteredUri,
@@ -25,11 +25,11 @@ export const createLocalMediaFile = (id: string, rawUri: string, type: MediaType
     type: type,
     width: options?.width,
     height: options?.height,
-    uploadState: defaultLocalMediaFileUploadState(),
+    uploadState: defaultLocalMediaUploadState(),
   }
 }
 
-export type LocalMediaFile = {
+export type LocalMedia = {
   id: string
   raw: string
   filtered?: string

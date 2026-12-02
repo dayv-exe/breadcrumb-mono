@@ -1,6 +1,6 @@
 import { extractBackendMsg } from "@/api/models/apiResponse";
 import { useModal } from "@/components/modals/ModalContext";
-import { LocalMediaFile, createLocalMediaFile } from "@/constants/media";
+import { LocalMedia, createLocalMedia } from "@/constants/media";
 import * as ImageManipulator from "expo-image-manipulator";
 import { useState } from "react";
 import { useUpdateProfilePicture } from "./queries/useUserApi";
@@ -29,7 +29,7 @@ export default function useChangeProfilePicture({ cleanUpFn }: useChangeProfileP
   const { upload } = useUploadMedia({})
   const [isPending, setIsPending] = useState(false)
 
-  const handleChangePic = async (image: LocalMediaFile) => {
+  const handleChangePic = async (image: LocalMedia) => {
     setIsPending(true)
     // crop to a centered square first
     const size = Math.min(image.width!, image.height!)
@@ -44,7 +44,7 @@ export default function useChangeProfilePicture({ cleanUpFn }: useChangeProfileP
     const thumbnail = (await context.resize({ width: 150, height: 150 }).renderAsync()).saveAsync({ compress: .8 })
     try {
       const file = await upload(
-        createLocalMediaFile(
+        createLocalMedia(
           "",
           (await original).uri,
           "profilePhoto",

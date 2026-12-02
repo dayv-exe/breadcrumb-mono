@@ -1,11 +1,11 @@
-import { PresignedMediaItem, validPresignedMediaItemFile } from "@/api/getPresignedUrl";
-import { LocalMediaFile } from "@/constants/media";
+import { PresignedFile, PresignedMedia } from "@/api/getPresignedUrl";
+import { LocalMedia } from "@/constants/media";
 import { useGetPresignedUrl } from "@/hooks/queries/useGetPresignedUrl";
 import { compressImage } from "@/utils/imageCompression";
 import { useMediaStore } from "@/utils/mediaStore";
 import { File } from "expo-file-system";
 
-export function deleteUploadedFilesLocally(processedMedia: LocalMediaFile[]) {
+export function deleteUploadedFilesLocally(processedMedia: LocalMedia[]) {
   for (const med of processedMedia) {
     for (const path of [med.raw, med.thumbnail]) {
       if (!path) continue;
@@ -53,7 +53,7 @@ export function useUploadMedia({
   const { mutateAsync: getPresignedUrl } = useGetPresignedUrl();
   const updateUploadState = useMediaStore((s) => s.updateUploadState);
 
-  const uploadFile = async (file: validPresignedMediaItemFile) => {
+  const uploadFile = async (file: PresignedFile) => {
     const formData = new FormData();
 
     // Append all policy fields first
@@ -62,7 +62,7 @@ export function useUploadMedia({
     }
 
     const localFile = new File(file.fileName);
-    formData.append("file", localFile, file.mediaKey);
+    formData.append("file", localFile, file.storageKey);
 
     const response = await fetch(file.uploadUrl, {
       method: "POST",
@@ -72,11 +72,11 @@ export function useUploadMedia({
     if (!response.ok) {
       const errorText = await response.text();
       console.log("Upload failed:", {
-        mediaKey: file.mediaKey,
+        mediaKey: file.storageKey,
         status: response.status,
         body: errorText,
       });
-      throw new Error(`Upload rejected for ${file.mediaKey}`);
+      throw new Error(`Upload rejected for ${file.storageKey}`);
     }
   };
 
@@ -84,16 +84,16 @@ export function useUploadMedia({
     Math.min(maxDelayMs, baseDelayMs * 2 ** attempt) + Math.random() * 250;
 
   const upload = async (
-    media: LocalMediaFile,
+    media: LocalMedia,
     nonCompositeId?: string
-  ): Promise<PresignedMediaItem> => {
+  ): Promise<PresignedMedia> => {
     const uploadedParts = new Set<string>();
     let lastError: unknown;
 
     for (let attempt = 0; attempt <= maxRetries; attempt++) {
       updateUploadState(media.id, { status: "uploading", error: null });
 
-      let compressedMedia: LocalMediaFile
+      let compressedMedia: LocalMedia
       if (media.type === "photo") {
         compressedMedia = { ...media, raw: await compressImage(media.raw) }
       } else {
@@ -115,11 +115,11 @@ export function useUploadMedia({
       const validFile = validFiles[0];
 
       const hasThumbnail = validFile.thumbnail && media.thumbnail
-      const thumbnailStorageKey = validFile.thumbnail?.mediaKey ?? ""
+      const thumbnailStorageKey = validFile.thumbnail?.storageKey ?? ""
 
       try {
         if (!uploadedParts.has(media.raw)) {
-          await uploadFile(validFile.media);
+          await uploadFile(validFile.raw);
           uploadedParts.add(media.raw);
         }
 
@@ -134,7 +134,7 @@ export function useUploadMedia({
           status: "complete",
           error: null,
           thumbnailStorageKey: thumbnailStorageKey,
-          storageKey: validFile.media.mediaKey
+          storageKey: validFile.raw.storageKey
         });
 
         // deleteUploadedFilesLocally([media]);

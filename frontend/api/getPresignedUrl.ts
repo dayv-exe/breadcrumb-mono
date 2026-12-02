@@ -1,39 +1,29 @@
 import axiosInstance from "@/constants/axios";
-import { LocalMediaFile, MediaType } from "@/constants/media";
-import { CrumbCaption } from "./models/crumb";
+import { LocalMedia, MediaType } from "@/constants/media";
 
 export type PresignRequest = {
   crumbNonCompositeId: string
-  files: LocalMediaFile[]
+  files: LocalMedia[]
 }
 
-export type PresignedMediaItem = {
-  index: number
-  crumbId: string
-  media: validPresignedMediaItemFile
-  thumbnail?: validPresignedMediaItemFile
-  text: CrumbCaption
+export type PresignedMedia = {
+  raw: PresignedFile
+  filtered?: PresignedFile
+  thumbnail?: PresignedFile
   type: MediaType
 }
 
-export type validPresignedMediaItemFile = {
+export type PresignedFile = {
   fileName: string;
   type: MediaType
   contentType: string;
-  mediaKey: string;
+  storageKey: string;
   uploadUrl: string;
   fields: Record<string, string>
 };
 
-export type invalidPresignedFile = {
-  fileName: string;
-  reason: string;
-};
-
 export type presignedUrlResponse = {
-  crumbId: string
-  validFiles: PresignedMediaItem[];
-  invalidFiles: invalidPresignedFile[];
+  validFiles: PresignedMedia[];
 };
 
 export const getPresignedUrls = async (

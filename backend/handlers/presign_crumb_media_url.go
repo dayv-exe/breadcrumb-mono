@@ -36,7 +36,7 @@ func HandlePresignMediaUrl(ctx context.Context, req events.APIGatewayV2HTTPReque
 
 	s3Helper := helpers.NewS3Helper(ctx)
 
-	validFiles := make([]models.ValidPresignedLocalMediaFile, 0)
+	validFiles := make([]models.PresignedMedia, 0)
 
 	for _, file := range body.Files {
 
@@ -56,10 +56,10 @@ func HandlePresignMediaUrl(ctx context.Context, req events.APIGatewayV2HTTPReque
 		}
 
 		// create the file to send back to client
-		presignedMediaFile := models.ValidPresignedFile{
+		presignedMediaFile := models.PresignedFile{
 			FileName:    file.Raw,
 			ContentType: media.ContentType,
-			MediaKey:    media.Key,
+			StorageKey:  media.Key,
 			UploadUrl:   presignedMediaUploads.URL,
 			Fields:      presignedMediaUploads.Values,
 		}
@@ -82,19 +82,19 @@ func HandlePresignMediaUrl(ctx context.Context, req events.APIGatewayV2HTTPReque
 			}
 
 			// add key to be sent
-			presignedThumbnailFile := models.ValidPresignedFile{
+			presignedThumbnailFile := models.PresignedFile{
 				FileName:    file.Thumbnail,
 				ContentType: thumbnail.ContentType,
-				MediaKey:    thumbnail.Key,
+				StorageKey:  thumbnail.Key,
 				UploadUrl:   presignedThumbnailUpload.URL,
 				Fields:      presignedThumbnailUpload.Values,
 			}
 
 			validFiles = append(validFiles,
-				models.ValidPresignedLocalMediaFile{
-					MediaFile:     presignedMediaFile,
-					ThumbnailFile: presignedThumbnailFile,
-					Type:          file.Type,
+				models.PresignedMedia{
+					Raw:       presignedMediaFile,
+					Thumbnail: presignedThumbnailFile,
+					Type:      file.Type,
 				},
 			)
 
@@ -102,9 +102,9 @@ func HandlePresignMediaUrl(ctx context.Context, req events.APIGatewayV2HTTPReque
 		}
 
 		validFiles = append(validFiles,
-			models.ValidPresignedLocalMediaFile{
-				MediaFile: presignedMediaFile,
-				Type:      file.Type,
+			models.PresignedMedia{
+				Raw:  presignedMediaFile,
+				Type: file.Type,
 			},
 		)
 	}

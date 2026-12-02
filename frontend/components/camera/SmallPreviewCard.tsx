@@ -1,4 +1,4 @@
-import { LocalMediaFile } from "@/constants/media";
+import { LocalMedia } from "@/constants/media";
 import { Image, StyleSheet, View } from "react-native";
 import Reanimated, {
   EntryAnimationsValues,
@@ -11,7 +11,7 @@ type props = {
   src: string;
   index: number;
   size: number
-  media: LocalMediaFile;
+  media: LocalMedia;
   /** true for the most recently added card — plays the drop-in animation on mount */
   animateIn?: boolean;
 };

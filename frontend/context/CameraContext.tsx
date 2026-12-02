@@ -1,4 +1,4 @@
-import { LocalMediaFile } from '@/constants/media';
+import { LocalMedia } from '@/constants/media';
 import { createContext, ReactNode, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Camera, CameraDevice, useCameraDevice } from 'react-native-vision-camera';
 
@@ -12,14 +12,14 @@ type MediaPreview = {
 type CameraContextType = {
   isRecording: boolean;
   setIsRecording: (recording: boolean) => void;
-  currentMedia: LocalMediaFile | null;
-  setCurrentMedia: (media: LocalMediaFile | null) => void;
+  currentMedia: LocalMedia | null;
+  setCurrentMedia: (media: LocalMedia | null) => void;
 
   resetCameraState: () => void
   handleSendMedia: () => void;
   handleDiscardMedia: () => void;
-  onSendMedia?: (media: LocalMediaFile) => void | Promise<void>;
-  setOnSendMedia: (callback: (media: LocalMediaFile) => void | Promise<void>) => void;
+  onSendMedia?: (media: LocalMedia) => void | Promise<void>;
+  setOnSendMedia: (callback: (media: LocalMedia) => void | Promise<void>) => void;
   mediaPreview: MediaPreview | null
   setMediaPreview: (media: MediaPreview) => void
 
@@ -45,8 +45,8 @@ export function CameraProvider({ children }: { children: ReactNode }) {
   const [isPreviewActive, setIsPreviewActive] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
 
-  const [currentMedia, setCurrentMedia] = useState<LocalMediaFile | null>(null);
-  const [onSendMedia, setOnSendMedia] = useState<((media: LocalMediaFile) => void | Promise<void>) | undefined>();
+  const [currentMedia, setCurrentMedia] = useState<LocalMedia | null>(null);
+  const [onSendMedia, setOnSendMedia] = useState<((media: LocalMedia) => void | Promise<void>) | undefined>();
 
   const backCamera = useCameraDevice("back")
   const frontCamera = useCameraDevice("front")

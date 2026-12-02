@@ -1,5 +1,5 @@
 import { extractBackendMsg } from '@/api/models/apiResponse';
-import { LocalMediaFile } from '@/constants/media';
+import { LocalMedia } from '@/constants/media';
 import { useMediaStore } from '@/utils/mediaStore';
 import { useEffect, useRef } from 'react';
 import { useUploadMedia } from './useUploadMedia';
@@ -39,7 +39,7 @@ export function useAutoUploadWorker({
       if (!liveIds.has(id)) active.delete(id);
     }
 
-    const start = async (item: LocalMediaFile) => {
+    const start = async (item: LocalMedia) => {
       active.add(item.id);
 
       try {

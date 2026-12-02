@@ -1,5 +1,5 @@
 import { MAX_PREVIEW_MEDIA, MAX_VIDEO_DURATION_MILLISECONDS } from "@/constants/appConstants";
-import { createLocalMediaFile } from "@/constants/media";
+import { createLocalMedia } from "@/constants/media";
 import { useMediaStore } from "@/utils/mediaStore";
 import * as Haptics from "expo-haptics";
 import React, { useEffect, useMemo, useRef, useState } from "react";
@@ -139,7 +139,7 @@ export function useCamera(): useCameraReturnType {
             const path = normalizeFileUri(video.path)
             const thumbnail = normalizeFileUri(await (await createVideoThumbnail(path)).path)
             add(
-              createLocalMediaFile(
+              createLocalMedia(
                 uuidv4(),
                 path,
                 "video",
@@ -177,7 +177,7 @@ export function useCamera(): useCameraReturnType {
         });
         shutterSignal.set(shutterSignal.get() + 1)
         add(
-          createLocalMediaFile(
+          createLocalMedia(
             uuidv4(),
             normalizeFileUri(photo.path),
             "photo",
