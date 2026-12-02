@@ -19,6 +19,7 @@ export const createLocalMediaFile = (id: string, rawUri: string, type: MediaType
   return {
     id: id,
     filtered: options?.filteredUri,
+    thumbnail: options?.thumbnailUri,
     raw: rawUri,
     resizeMode: "cover",
     type: type,

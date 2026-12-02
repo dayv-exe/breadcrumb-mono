@@ -105,7 +105,7 @@ func GetCrumbNonCompositeIdFromKey(key string) string {
 	return id
 }
 
-func GetMediaFileNameFromKey(key string) string {
+func GetRawFromKey(key string) string {
 	return path.Base(key)
 }
 

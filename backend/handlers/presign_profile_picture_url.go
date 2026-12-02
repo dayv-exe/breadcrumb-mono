@@ -34,7 +34,7 @@ func HandlePresignProfilePictureUrl(ctx context.Context, req events.APIGatewayV2
 	file := body.Files[0]
 	validFiles := make([]models.ValidPresignedLocalMediaFile, 0)
 	// get the key
-	profilePicture, err := utils.GenerateProfilePictureKey(userid, file.MediaFileName, false)
+	profilePicture, err := utils.GenerateProfilePictureKey(userid, file.Raw, false)
 	if err != nil {
 		return models.ServerSideErrorResponse("Failed to generate key for profile picture", err), nil
 	}
@@ -50,7 +50,7 @@ func HandlePresignProfilePictureUrl(ctx context.Context, req events.APIGatewayV2
 
 	// create the file to send back to client
 	presignedMediaFile := models.ValidPresignedFile{
-		FileName:    file.MediaFileName,
+		FileName:    file.Raw,
 		ContentType: profilePicture.ContentType,
 		MediaKey:    profilePicture.Key,
 		UploadUrl:   presignedProfilePictureUpload.URL,
@@ -58,9 +58,9 @@ func HandlePresignProfilePictureUrl(ctx context.Context, req events.APIGatewayV2
 	}
 
 	// THUMBNAIL
-	if strings.TrimSpace(file.ThumbnailFileName) != "" {
+	if strings.TrimSpace(file.Thumbnail) != "" {
 		// get the key
-		thumbnail, err := utils.GenerateProfilePictureKey(userid, file.ThumbnailFileName, true)
+		thumbnail, err := utils.GenerateProfilePictureKey(userid, file.Thumbnail, true)
 		if err != nil {
 			return models.ServerSideErrorResponse("Failed to generate key for thumbnail", err), nil
 		}
@@ -76,7 +76,7 @@ func HandlePresignProfilePictureUrl(ctx context.Context, req events.APIGatewayV2
 
 		// add key to be sent
 		presignedThumbnailFile := models.ValidPresignedFile{
-			FileName:    file.ThumbnailFileName,
+			FileName:    file.Thumbnail,
 			ContentType: thumbnail.ContentType,
 			MediaKey:    thumbnail.Key,
 			UploadUrl:   presignedThumbnailUpload.URL,
@@ -85,10 +85,8 @@ func HandlePresignProfilePictureUrl(ctx context.Context, req events.APIGatewayV2
 
 		validFiles = append(validFiles,
 			models.ValidPresignedLocalMediaFile{
-				Index:         file.Index,
 				MediaFile:     presignedMediaFile,
 				ThumbnailFile: presignedThumbnailFile,
-				Caption:       file.Caption,
 				Type:          file.Type,
 			},
 		)
@@ -101,9 +99,7 @@ func HandlePresignProfilePictureUrl(ctx context.Context, req events.APIGatewayV2
 
 	validFiles = append(validFiles,
 		models.ValidPresignedLocalMediaFile{
-			Index:     file.Index,
 			MediaFile: presignedMediaFile,
-			Caption:   file.Caption,
 			Type:      file.Type,
 		},
 	)

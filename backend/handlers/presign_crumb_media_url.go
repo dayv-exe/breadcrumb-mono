@@ -41,7 +41,7 @@ func HandlePresignMediaUrl(ctx context.Context, req events.APIGatewayV2HTTPReque
 	for _, file := range body.Files {
 
 		// get the key
-		media, err := utils.GenerateMediaKey(userid, nonCompositeCrumbId, file.MediaFileName, false)
+		media, err := utils.GenerateMediaKey(userid, nonCompositeCrumbId, file.Raw, false)
 		if err != nil {
 			return models.ServerSideErrorResponse("Failed to generate key for media", err), nil
 		}
@@ -57,7 +57,7 @@ func HandlePresignMediaUrl(ctx context.Context, req events.APIGatewayV2HTTPReque
 
 		// create the file to send back to client
 		presignedMediaFile := models.ValidPresignedFile{
-			FileName:    file.MediaFileName,
+			FileName:    file.Raw,
 			ContentType: media.ContentType,
 			MediaKey:    media.Key,
 			UploadUrl:   presignedMediaUploads.URL,
@@ -65,9 +65,9 @@ func HandlePresignMediaUrl(ctx context.Context, req events.APIGatewayV2HTTPReque
 		}
 
 		// THUMBNAIL
-		if strings.TrimSpace(file.ThumbnailFileName) != "" {
+		if strings.TrimSpace(file.Thumbnail) != "" {
 			// get the key
-			thumbnail, err := utils.GenerateMediaKey(userid, nonCompositeCrumbId, file.ThumbnailFileName, true)
+			thumbnail, err := utils.GenerateMediaKey(userid, nonCompositeCrumbId, file.Thumbnail, true)
 			if err != nil {
 				return models.ServerSideErrorResponse("Failed to generate key for thumbnail", err), nil
 			}
@@ -83,7 +83,7 @@ func HandlePresignMediaUrl(ctx context.Context, req events.APIGatewayV2HTTPReque
 
 			// add key to be sent
 			presignedThumbnailFile := models.ValidPresignedFile{
-				FileName:    file.ThumbnailFileName,
+				FileName:    file.Thumbnail,
 				ContentType: thumbnail.ContentType,
 				MediaKey:    thumbnail.Key,
 				UploadUrl:   presignedThumbnailUpload.URL,
@@ -92,10 +92,8 @@ func HandlePresignMediaUrl(ctx context.Context, req events.APIGatewayV2HTTPReque
 
 			validFiles = append(validFiles,
 				models.ValidPresignedLocalMediaFile{
-					Index:         file.Index,
 					MediaFile:     presignedMediaFile,
 					ThumbnailFile: presignedThumbnailFile,
-					Caption:       file.Caption,
 					Type:          file.Type,
 				},
 			)
@@ -105,9 +103,7 @@ func HandlePresignMediaUrl(ctx context.Context, req events.APIGatewayV2HTTPReque
 
 		validFiles = append(validFiles,
 			models.ValidPresignedLocalMediaFile{
-				Index:     file.Index,
 				MediaFile: presignedMediaFile,
-				Caption:   file.Caption,
 				Type:      file.Type,
 			},
 		)
