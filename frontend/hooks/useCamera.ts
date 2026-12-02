@@ -1,5 +1,5 @@
 import { MAX_PREVIEW_MEDIA, MAX_VIDEO_DURATION_MILLISECONDS } from "@/constants/appConstants";
-import { defaultMediaDataUploadState, MediaData } from "@/constants/media";
+import { defaultLocalMediaFileUploadState, LocalMediaFile } from "@/constants/media";
 import { useMediaStore } from "@/utils/mediaStore";
 import * as Haptics from "expo-haptics";
 import React, { useEffect, useMemo, useRef, useState } from "react";
@@ -138,13 +138,13 @@ export function useCamera(): useCameraReturnType {
           onRecordingFinished: async (video: VideoFile) => {
             const path = normalizeFileUri(video.path)
             const thumbnail = normalizeFileUri(await (await createVideoThumbnail(path)).path)
-            const newMedia: MediaData = {
+            const newMedia: LocalMediaFile = {
               id: uuidv4(),
               type: "video",
               localUri: path,
               thumbnail: thumbnail,
               resizeMode: "cover",
-              uploadState: defaultMediaDataUploadState(),
+              uploadState: defaultLocalMediaFileUploadState(),
             }
             add(newMedia);
             if (shouldAutoRestart.current) {
@@ -175,14 +175,14 @@ export function useCamera(): useCameraReturnType {
           enableShutterSound: false
         });
         shutterSignal.set(shutterSignal.get() + 1)
-        const newMedia: MediaData = {
+        const newMedia: LocalMediaFile = {
           id: uuidv4(),
           type: "photo",
           localUri: normalizeFileUri(photo.path),
           resizeMode: "cover",
           width: photo.width,
           height: photo.height,
-          uploadState: defaultMediaDataUploadState()
+          uploadState: defaultLocalMediaFileUploadState()
         }
         add(newMedia);
       } catch (error) {

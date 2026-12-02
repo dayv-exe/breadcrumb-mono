@@ -1,11 +1,11 @@
 import { PresignedMediaItem, validPresignedMediaItemFile } from "@/api/getPresignedUrl";
-import { MediaData } from "@/constants/media";
+import { LocalMediaFile } from "@/constants/media";
 import { useGetPresignedUrl } from "@/hooks/queries/useGetPresignedUrl";
 import { compressImage } from "@/utils/imageCompression";
 import { useMediaStore } from "@/utils/mediaStore";
 import { File } from "expo-file-system";
 
-export function deleteUploadedFilesLocally(processedMedia: MediaData[]) {
+export function deleteUploadedFilesLocally(processedMedia: LocalMediaFile[]) {
   for (const med of processedMedia) {
     for (const path of [med.localUri, med.thumbnail]) {
       if (!path) continue;
@@ -84,7 +84,7 @@ export function useUploadMedia({
     Math.min(maxDelayMs, baseDelayMs * 2 ** attempt) + Math.random() * 250;
 
   const upload = async (
-    media: MediaData,
+    media: LocalMediaFile,
     nonCompositeId?: string
   ): Promise<PresignedMediaItem> => {
     const uploadedParts = new Set<string>();
@@ -93,7 +93,7 @@ export function useUploadMedia({
     for (let attempt = 0; attempt <= maxRetries; attempt++) {
       updateUploadState(media.id, { status: "uploading", error: null });
 
-      let compressedMedia: MediaData
+      let compressedMedia: LocalMediaFile
       if (media.type === "photo") {
         compressedMedia = { ...media, localUri: await compressImage(media.localUri) }
       } else {

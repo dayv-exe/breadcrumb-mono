@@ -1,6 +1,6 @@
 import { extractBackendMsg } from "@/api/models/apiResponse";
 import { useModal } from "@/components/modals/ModalContext";
-import { MediaData, defaultMediaDataUploadState } from "@/constants/media";
+import { LocalMediaFile, defaultLocalMediaFileUploadState } from "@/constants/media";
 import * as ImageManipulator from "expo-image-manipulator";
 import { useState } from "react";
 import { useUpdateProfilePicture } from "./queries/useUserApi";
@@ -29,7 +29,7 @@ export default function useChangeProfilePicture({ cleanUpFn }: useChangeProfileP
   const { upload } = useUploadMedia({})
   const [isPending, setIsPending] = useState(false)
 
-  const handleChangePic = async (image: MediaData) => {
+  const handleChangePic = async (image: LocalMediaFile) => {
     setIsPending(true)
     // crop to a centered square first
     const size = Math.min(image.width!, image.height!)
@@ -49,7 +49,7 @@ export default function useChangeProfilePicture({ cleanUpFn }: useChangeProfileP
         thumbnail: (await thumbnail).uri,
         type: "profilePhoto",
         resizeMode: "contain",
-        uploadState: defaultMediaDataUploadState(),
+        uploadState: defaultLocalMediaFileUploadState(),
       })
 
       // to avoid conditional chaining inside try catch

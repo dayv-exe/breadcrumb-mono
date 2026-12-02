@@ -1,5 +1,5 @@
 import axiosInstance, { editUserDetailsData } from "@/constants/axios"
-import { MediaData } from "@/constants/media"
+import { LocalMediaFile } from "@/constants/media"
 import { GetId } from "@/constants/userAccountDetails"
 import { UserDetails } from "./models/userDetails"
 
@@ -55,8 +55,8 @@ export const updateProfilePicture = async ({ imageKey, thumbnailKey }: { imageKe
   return data.message
 }
 
-export const getProfilePicture = async (userid: string): Promise<MediaData | null> => {
-  const { data } = await axiosInstance.get<{ message: MediaData }>(`/profile-picture/${userid}`)
+export const getProfilePicture = async (userid: string): Promise<LocalMediaFile | null> => {
+  const { data } = await axiosInstance.get<{ message: LocalMediaFile }>(`/profile-picture/${userid}`)
 
   return data.message
 }

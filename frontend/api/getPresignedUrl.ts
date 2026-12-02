@@ -1,10 +1,10 @@
 import axiosInstance from "@/constants/axios";
-import { MediaData, MediaType } from "@/constants/media";
+import { LocalMediaFile, MediaType } from "@/constants/media";
 import { CrumbCaption } from "./models/crumb";
 
 export type PresignRequest = {
   crumbNonCompositeId: string
-  files: MediaData[]
+  files: LocalMediaFile[]
 }
 
 export type PresignedMediaItem = {

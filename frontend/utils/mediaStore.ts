@@ -1,6 +1,6 @@
 import { MAX_PREVIEW_MEDIA } from "@/constants/appConstants";
 import {
-  MediaData,
+  LocalMediaFile,
   UploadState
 } from "@/constants/media";
 import { v4 as uuidv4 } from "uuid";
@@ -9,18 +9,18 @@ import { create } from "zustand";
 export type EditingMode = "none" | "crop" | "text" | "sticker";
 
 type MediaState = {
-  media: MediaData[];
+  media: LocalMediaFile[];
   isRecording: boolean;
   noncompositeCrumbId: string
 
   setIsRecording: (isRecording: boolean) => void;
 
-  add: (item: MediaData) => void;
+  add: (item: LocalMediaFile) => void;
   updateMediaCaption: (id: string, text: string) => void;
   remove: (id: string) => void;
   clear: () => void;
 
-  next: () => MediaData | undefined;
+  next: () => LocalMediaFile | undefined;
   updateUploadState: (id: string, patch: UploadState) => void;
   getUploadState: (id: string) => UploadState | undefined
 };

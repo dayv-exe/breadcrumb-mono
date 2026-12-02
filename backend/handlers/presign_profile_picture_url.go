@@ -32,7 +32,7 @@ func HandlePresignProfilePictureUrl(ctx context.Context, req events.APIGatewayV2
 	s3Helper := helpers.NewS3Helper(ctx)
 
 	file := body.Files[0]
-	validFiles := make([]models.ValidPresignedMediaItem, 0)
+	validFiles := make([]models.ValidPresignedLocalMediaFile, 0)
 	// get the key
 	profilePicture, err := utils.GenerateProfilePictureKey(userid, file.MediaFileName, false)
 	if err != nil {
@@ -84,7 +84,7 @@ func HandlePresignProfilePictureUrl(ctx context.Context, req events.APIGatewayV2
 		}
 
 		validFiles = append(validFiles,
-			models.ValidPresignedMediaItem{
+			models.ValidPresignedLocalMediaFile{
 				Index:         file.Index,
 				MediaFile:     presignedMediaFile,
 				ThumbnailFile: presignedThumbnailFile,
@@ -100,7 +100,7 @@ func HandlePresignProfilePictureUrl(ctx context.Context, req events.APIGatewayV2
 	}
 
 	validFiles = append(validFiles,
-		models.ValidPresignedMediaItem{
+		models.ValidPresignedLocalMediaFile{
 			Index:     file.Index,
 			MediaFile: presignedMediaFile,
 			Caption:   file.Caption,

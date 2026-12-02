@@ -1,6 +1,6 @@
 package models
 
-type MediaItem struct {
+type LocalMediaFile struct {
 	Index             int8         `json:"index"`
 	MediaFileName     string       `json:"localUri"`
 	ThumbnailFileName string       `json:"thumbnail"`
@@ -8,7 +8,7 @@ type MediaItem struct {
 	Type              string       `json:"type"`
 }
 
-type ValidPresignedMediaItem struct {
+type ValidPresignedLocalMediaFile struct {
 	Index         int8               `json:"index"`
 	MediaFile     ValidPresignedFile `json:"media,omitempty"`
 	ThumbnailFile ValidPresignedFile `json:"thumbnail,omitempty"`
@@ -17,8 +17,8 @@ type ValidPresignedMediaItem struct {
 }
 
 type PresignRequest struct {
-	CrumbNonCompositeId string      `json:"crumbNonCompositeId"`
-	Files               []MediaItem `json:"files"`
+	CrumbNonCompositeId string           `json:"crumbNonCompositeId"`
+	Files               []LocalMediaFile `json:"files"`
 }
 
 type ValidPresignedFile struct {
@@ -30,5 +30,5 @@ type ValidPresignedFile struct {
 }
 
 type PresignResponse struct {
-	ValidFiles []ValidPresignedMediaItem `json:"validFiles"`
+	ValidFiles []ValidPresignedLocalMediaFile `json:"validFiles"`
 }

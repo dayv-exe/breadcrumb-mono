@@ -1,7 +1,7 @@
 import { useBigActivityIndicator } from "@/components/modals/BigActivityIndicatorContext";
 import { useModal } from "@/components/modals/ModalContext";
 import { MAX_PREVIEW_MEDIA, MAX_VIDEO_DURATION_MILLISECONDS, MEDIA_FULL_MESSAGE } from "@/constants/appConstants";
-import { defaultMediaDataUploadState, MediaData } from "@/constants/media";
+import { defaultLocalMediaFileUploadState, LocalMediaFile } from "@/constants/media";
 import { useMediaStore } from "@/utils/mediaStore";
 import * as ImagePicker from "expo-image-picker";
 import { useState } from "react";
@@ -17,11 +17,11 @@ interface ImagePickerOptions {
   mediaTypes?: ImagePicker.MediaType[];
   allowMultipleSel?: boolean
   selectionLimit?: number
-  onPictureChosen?: (image: MediaData) => void;
+  onPictureChosen?: (image: LocalMediaFile) => void;
 }
 
 interface UseImagePickerReturn {
-  image: MediaData | null;
+  image: LocalMediaFile | null;
   isLoading: boolean;
   pickFromGallery: (options?: ImagePickerOptions, addToMediaPreview?: boolean) => Promise<void>;
   takePhoto: (options?: ImagePickerOptions) => Promise<void>;
@@ -44,7 +44,7 @@ function getImageResizeMode(imageWidth: number, imageHeight: number, screenDimen
 }
 
 export const useImagePicker = (): UseImagePickerReturn => {
-  const [image, setImage] = useState<MediaData | null>(null);
+  const [image, setImage] = useState<LocalMediaFile | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const { add, media } = useMediaStore(useShallow(
     s => ({
@@ -59,10 +59,10 @@ export const useImagePicker = (): UseImagePickerReturn => {
 
   const processImageResult = (
     result: ImagePicker.ImagePickerResult,
-  ): MediaData[] | null => {
+  ): LocalMediaFile[] | null => {
     if (!result.canceled && result.assets && result.assets.length > 0) {
       const asset = result.assets;
-      let processed: MediaData[] = []
+      let processed: LocalMediaFile[] = []
       asset.map(asset => {
         if (asset.duration && asset.duration > MAX_VIDEO_DURATION_MILLISECONDS + 1000) {
           showModal({
@@ -85,7 +85,7 @@ export const useImagePicker = (): UseImagePickerReturn => {
           fileName: asset.fileName ?? "",
           fileSize: asset.fileSize,
           resizeMode: getImageResizeMode(asset.width, asset.height, screenDimensions),
-          uploadState: defaultMediaDataUploadState(),
+          uploadState: defaultLocalMediaFileUploadState(),
         })
       })
       return processed
@@ -153,7 +153,7 @@ export const useImagePicker = (): UseImagePickerReturn => {
     }
   };
 
-  const takePhoto = async (options?: ImagePickerOptions, onImageSelected?: (image: MediaData) => void): Promise<void> => {
+  const takePhoto = async (options?: ImagePickerOptions, onImageSelected?: (image: LocalMediaFile) => void): Promise<void> => {
     setIsLoading(true);
     try {
       const hasPermission = await requestImagePickerCamera();

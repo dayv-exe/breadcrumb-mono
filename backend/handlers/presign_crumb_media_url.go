@@ -36,7 +36,7 @@ func HandlePresignMediaUrl(ctx context.Context, req events.APIGatewayV2HTTPReque
 
 	s3Helper := helpers.NewS3Helper(ctx)
 
-	validFiles := make([]models.ValidPresignedMediaItem, 0)
+	validFiles := make([]models.ValidPresignedLocalMediaFile, 0)
 
 	for _, file := range body.Files {
 
@@ -91,7 +91,7 @@ func HandlePresignMediaUrl(ctx context.Context, req events.APIGatewayV2HTTPReque
 			}
 
 			validFiles = append(validFiles,
-				models.ValidPresignedMediaItem{
+				models.ValidPresignedLocalMediaFile{
 					Index:         file.Index,
 					MediaFile:     presignedMediaFile,
 					ThumbnailFile: presignedThumbnailFile,
@@ -104,7 +104,7 @@ func HandlePresignMediaUrl(ctx context.Context, req events.APIGatewayV2HTTPReque
 		}
 
 		validFiles = append(validFiles,
-			models.ValidPresignedMediaItem{
+			models.ValidPresignedLocalMediaFile{
 				Index:     file.Index,
 				MediaFile: presignedMediaFile,
 				Caption:   file.Caption,

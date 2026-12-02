@@ -1,5 +1,5 @@
 import { Media } from "@/api/models/media";
-import { MediaData } from "@/constants/media";
+import { LocalMediaFile } from "@/constants/media";
 import { Colors } from "@/constants/theme";
 import { useMediaStore } from "@/utils/mediaStore";
 // import { Image } from "expo-image";
@@ -19,7 +19,7 @@ interface baseProps {
 
 type PreviewType = baseProps & {
   type: "preview"
-  mediaData: MediaData
+  LocalMediaFile: LocalMediaFile
   onCaptionFocus?: () => void
 }
 
@@ -33,7 +33,7 @@ type props = PreviewType | ReadonlyType
 export default function CrumbView(props: props) {
   const screenWidth = useWindowDimensions().width
 
-  const c = props.type === "preview" ? props.mediaData.caption : props.media.caption
+  const c = props.type === "preview" ? props.LocalMediaFile.caption : props.media.caption
   const [caption, setCaption] = useState(c)
   const size = Math.min(props.size, props.maxSize ?? screenWidth * .8)
   const borderThickness = size / 20
@@ -50,15 +50,15 @@ export default function CrumbView(props: props) {
 
   const handleRemoveCrumb = () => {
     if (props.type === "readonly") return
-    const mediaData = props.mediaData
-    deleteDraftMedia([mediaData])
-    removeCrumb(mediaData.id)
+    const LocalMediaFile = props.LocalMediaFile
+    deleteDraftMedia([LocalMediaFile])
+    removeCrumb(LocalMediaFile.id)
   }
 
   const getImageUri = () => {
     if (props.type === "preview") {
-      const mediaData = props.mediaData
-      return mediaData.type === "video" ? mediaData.thumbnail : mediaData.localUri
+      const LocalMediaFile = props.LocalMediaFile
+      return LocalMediaFile.type === "video" ? LocalMediaFile.thumbnail : LocalMediaFile.localUri
     }
 
     const media = props.media
@@ -152,8 +152,8 @@ export default function CrumbView(props: props) {
           onChangeText={e => setCaption(e)}
           onEndEditing={() => {
             if (props.type === "readonly") return
-            const mediaData = props.mediaData
-            updateCaption(mediaData.id, caption ?? "")
+            const LocalMediaFile = props.LocalMediaFile
+            updateCaption(LocalMediaFile.id, caption ?? "")
           }}
           placeholder={props.type === "preview" ? "Add caption..." : undefined}
           placeholderTextColor={Colors.light.text + "55"}

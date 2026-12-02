@@ -1,4 +1,4 @@
-import { MediaData } from '@/constants/media';
+import { LocalMediaFile } from '@/constants/media';
 import { useMediaStore } from '@/utils/mediaStore';
 import { useRef } from 'react';
 import { useUploadMedia } from './useUploadMedia';
@@ -34,7 +34,7 @@ export function useConcurrentMediaUpload({
     }
 
     return new Promise<void>((resolve) => {
-      const start = async (item: MediaData) => {
+      const start = async (item: LocalMediaFile) => {
         await upload(item, nonCompId);
         active.delete(item.id);
         pump();

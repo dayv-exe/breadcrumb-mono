@@ -144,7 +144,7 @@ export default function PreviewAndShare({ closeSheet }: props) {
                   type="preview"
                   key={media.id}
                   size={300}
-                  mediaData={media}
+                  LocalMediaFile={media}
                   style={{
                     marginRight: 15,
                   }}

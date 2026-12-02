@@ -8,15 +8,14 @@ export type UploadState = {
   thumbnailStorageKey?: string
 }
 
-export function defaultMediaDataUploadState(): UploadState {
+export function defaultLocalMediaFileUploadState(): UploadState {
   return {
     error: null,
     status: "pending",
   }
 }
 
-// --- Media Data ---
-export type MediaData = {
+export type LocalMediaFile = {
   id: string
   localUri: string
   thumbnail?: string
