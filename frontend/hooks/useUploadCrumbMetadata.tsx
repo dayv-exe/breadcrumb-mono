@@ -50,7 +50,7 @@ export function useUploadCrumbMetadata(): UploadCrumbMetadataState {
             index: index,
             type: m.type,
             caption: m.caption,
-            media: m.uploadState.storageKey!,
+            url: m.uploadState.storageKey!,
             thumbnail: m.uploadState.thumbnailStorageKey,
           }
         )),

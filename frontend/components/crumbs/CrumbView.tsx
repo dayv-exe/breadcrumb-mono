@@ -62,7 +62,7 @@ export default function CrumbView(props: props) {
     }
 
     const media = props.media
-    return media.type === "video" ? media.thumbnail : media.media
+    return media.type === "video" ? media.thumbnail : media.url
   }
 
   return (
@@ -162,7 +162,7 @@ export default function CrumbView(props: props) {
             textAlignVertical: "center",
             textAlign: "center",
             paddingHorizontal: borderThickness,
-            fontSize: size / 17,
+            fontSize: (caption?.length ?? 0) > 0 ? (size / 17) : (size / 20),
             color: Colors.light.text,
             width: "100%",
           }}
