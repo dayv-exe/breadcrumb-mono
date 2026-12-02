@@ -1,7 +1,7 @@
 import { useBigActivityIndicator } from "@/components/modals/BigActivityIndicatorContext";
 import { useModal } from "@/components/modals/ModalContext";
 import { MAX_PREVIEW_MEDIA, MAX_VIDEO_DURATION_MILLISECONDS, MEDIA_FULL_MESSAGE } from "@/constants/appConstants";
-import { defaultLocalMediaFileUploadState, LocalMediaFile } from "@/constants/media";
+import { createLocalMediaFile, LocalMediaFile } from "@/constants/media";
 import { useMediaStore } from "@/utils/mediaStore";
 import * as ImagePicker from "expo-image-picker";
 import { useState } from "react";
@@ -73,20 +73,18 @@ export const useImagePicker = (): UseImagePickerReturn => {
 
           return
         }
-        processed.push({
-          id: uuidv4(),
-          localUri: asset.uri,
-          width: asset.width,
-          height: asset.height,
-          type:
+        processed.push(
+          createLocalMediaFile(
+            uuidv4(),
+            asset.uri,
             asset.type === "image" || asset.type === "livePhoto"
               ? "photo"
               : "video",
-          fileName: asset.fileName ?? "",
-          fileSize: asset.fileSize,
-          resizeMode: getImageResizeMode(asset.width, asset.height, screenDimensions),
-          uploadState: defaultLocalMediaFileUploadState(),
-        })
+            {
+              width: asset.width,
+              height: asset.height,
+            }
+          ))
       })
       return processed
     }

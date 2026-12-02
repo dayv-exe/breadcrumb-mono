@@ -7,7 +7,7 @@ import { File } from "expo-file-system";
 
 export function deleteUploadedFilesLocally(processedMedia: LocalMediaFile[]) {
   for (const med of processedMedia) {
-    for (const path of [med.localUri, med.thumbnail]) {
+    for (const path of [med.raw, med.thumbnail]) {
       if (!path) continue;
       try {
         const f = new File(path);
@@ -95,7 +95,7 @@ export function useUploadMedia({
 
       let compressedMedia: LocalMediaFile
       if (media.type === "photo") {
-        compressedMedia = { ...media, localUri: await compressImage(media.localUri) }
+        compressedMedia = { ...media, raw: await compressImage(media.raw) }
       } else {
         compressedMedia = media
       }
@@ -118,9 +118,9 @@ export function useUploadMedia({
       const thumbnailStorageKey = validFile.thumbnail?.mediaKey ?? ""
 
       try {
-        if (!uploadedParts.has(media.localUri)) {
+        if (!uploadedParts.has(media.raw)) {
           await uploadFile(validFile.media);
-          uploadedParts.add(media.localUri);
+          uploadedParts.add(media.raw);
         }
 
         if (hasThumbnail) {

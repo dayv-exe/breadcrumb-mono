@@ -1,6 +1,6 @@
 import { extractBackendMsg } from "@/api/models/apiResponse";
 import { useModal } from "@/components/modals/ModalContext";
-import { LocalMediaFile, defaultLocalMediaFileUploadState } from "@/constants/media";
+import { LocalMediaFile, createLocalMediaFile } from "@/constants/media";
 import * as ImageManipulator from "expo-image-manipulator";
 import { useState } from "react";
 import { useUpdateProfilePicture } from "./queries/useUserApi";
@@ -37,20 +37,19 @@ export default function useChangeProfilePicture({ cleanUpFn }: useChangeProfileP
     const originY = (image.height! - size) / 2
 
     const context = ImageManipulator.ImageManipulator
-      .manipulate(image.localUri)
+      .manipulate(image.raw)
       .crop({ originX, originY, width: size, height: size })
 
     const original = (await context.renderAsync()).saveAsync({ compress: .8 })
     const thumbnail = (await context.resize({ width: 150, height: 150 }).renderAsync()).saveAsync({ compress: .8 })
     try {
-      const file = await upload({
-        id: "",
-        localUri: (await original).uri,
-        thumbnail: (await thumbnail).uri,
-        type: "profilePhoto",
-        resizeMode: "contain",
-        uploadState: defaultLocalMediaFileUploadState(),
-      })
+      const file = await upload(
+        createLocalMediaFile(
+          "",
+          (await original).uri,
+          "profilePhoto",
+          { thumbnailUri: (await thumbnail).uri }
+        ))
 
       // to avoid conditional chaining inside try catch
       let t = ""

@@ -1,5 +1,5 @@
 import { MAX_PREVIEW_MEDIA, MAX_VIDEO_DURATION_MILLISECONDS } from "@/constants/appConstants";
-import { defaultLocalMediaFileUploadState, LocalMediaFile } from "@/constants/media";
+import { createLocalMediaFile } from "@/constants/media";
 import { useMediaStore } from "@/utils/mediaStore";
 import * as Haptics from "expo-haptics";
 import React, { useEffect, useMemo, useRef, useState } from "react";
@@ -138,15 +138,16 @@ export function useCamera(): useCameraReturnType {
           onRecordingFinished: async (video: VideoFile) => {
             const path = normalizeFileUri(video.path)
             const thumbnail = normalizeFileUri(await (await createVideoThumbnail(path)).path)
-            const newMedia: LocalMediaFile = {
-              id: uuidv4(),
-              type: "video",
-              localUri: path,
-              thumbnail: thumbnail,
-              resizeMode: "cover",
-              uploadState: defaultLocalMediaFileUploadState(),
-            }
-            add(newMedia);
+            add(
+              createLocalMediaFile(
+                uuidv4(),
+                path,
+                "video",
+                {
+                  thumbnailUri: thumbnail
+                }
+              )
+            );
             if (shouldAutoRestart.current) {
               shouldAutoRestart.current = false
               startRecording()
@@ -175,16 +176,17 @@ export function useCamera(): useCameraReturnType {
           enableShutterSound: false
         });
         shutterSignal.set(shutterSignal.get() + 1)
-        const newMedia: LocalMediaFile = {
-          id: uuidv4(),
-          type: "photo",
-          localUri: normalizeFileUri(photo.path),
-          resizeMode: "cover",
-          width: photo.width,
-          height: photo.height,
-          uploadState: defaultLocalMediaFileUploadState()
-        }
-        add(newMedia);
+        add(
+          createLocalMediaFile(
+            uuidv4(),
+            normalizeFileUri(photo.path),
+            "photo",
+            {
+              width: photo.width,
+              height: photo.height,
+            }
+          )
+        );
       } catch (error) {
         console.error("Error taking photo:", error);
       }

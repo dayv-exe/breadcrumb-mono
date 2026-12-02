@@ -58,7 +58,7 @@ export default function CrumbView(props: props) {
   const getImageUri = () => {
     if (props.type === "preview") {
       const LocalMediaFile = props.LocalMediaFile
-      return LocalMediaFile.type === "video" ? LocalMediaFile.thumbnail : LocalMediaFile.localUri
+      return LocalMediaFile.type === "video" ? LocalMediaFile.thumbnail : LocalMediaFile.raw
     }
 
     const media = props.media

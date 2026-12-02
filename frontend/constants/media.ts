@@ -15,9 +15,23 @@ export function defaultLocalMediaFileUploadState(): UploadState {
   }
 }
 
+export const createLocalMediaFile = (id: string, rawUri: string, type: MediaType, options?: { width?: number, height?: number, filteredUri?: string, thumbnailUri?: string }): LocalMediaFile => {
+  return {
+    id: id,
+    filtered: options?.filteredUri,
+    raw: rawUri,
+    resizeMode: "cover",
+    type: type,
+    width: options?.width,
+    height: options?.height,
+    uploadState: defaultLocalMediaFileUploadState(),
+  }
+}
+
 export type LocalMediaFile = {
   id: string
-  localUri: string
+  raw: string
+  filtered?: string
   thumbnail?: string
   uploadState: UploadState
   type: MediaType;

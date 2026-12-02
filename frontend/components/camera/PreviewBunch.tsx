@@ -35,7 +35,7 @@ export default function PreviewBunch({ style, size }: props) {
                   key={index}
                   media={media}
                   index={index}
-                  src={media.type === "video" && media.thumbnail ? media.thumbnail : media.localUri}
+                  src={media.type === "video" && media.thumbnail ? media.thumbnail : media.raw}
                   size={SIZE}
                   animateIn={index === mediaPreview.length - 1}
                 />

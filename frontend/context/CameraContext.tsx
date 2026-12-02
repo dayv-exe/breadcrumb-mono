@@ -93,7 +93,7 @@ export function CameraProvider({ children }: { children: ReactNode }) {
 
   const handleDiscardMedia = () => {
     // when user cancels preview
-    if (currentMedia?.localUri) {
+    if (currentMedia?.raw) {
       // delete from temp or whatever
     }
 
