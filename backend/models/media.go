@@ -8,7 +8,7 @@ type LocalMedia struct {
 }
 
 type PresignedMedia struct {
-	Raw       PresignedFile `json:"media,omitempty"`
+	Raw       PresignedFile `json:"raw,omitempty"`
 	Filtered  PresignedFile `json:"filtered,omitempty"`
 	Thumbnail PresignedFile `json:"thumbnail,omitempty"`
 	Type      string        `json:"type"`
