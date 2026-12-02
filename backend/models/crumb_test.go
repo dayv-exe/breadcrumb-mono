@@ -28,7 +28,7 @@ var TestCrumbDbItem = map[string]dbTypes.AttributeValue{
 		&dbTypes.AttributeValueMemberM{Value: map[string]dbTypes.AttributeValue{
 			"index":     &dbTypes.AttributeValueMemberN{Value: "0"},
 			"crumbId":   &dbTypes.AttributeValueMemberS{Value: "c1r1s1"},
-			"media":     &dbTypes.AttributeValueMemberS{Value: "img-key-1"},
+			"url":       &dbTypes.AttributeValueMemberS{Value: "img-key-1"},
 			"thumbnail": &dbTypes.AttributeValueMemberS{Value: ""},
 			"caption":   &dbTypes.AttributeValueMemberS{Value: ""},
 		}},
@@ -62,7 +62,7 @@ func NewTestCrumbBody() CrumbBody {
 		Longitude:               -1,
 		Radius:                  10,
 		LocationSelectionManner: "gps",
-		MediaKeys:               []Media{{Index: 0, MediaKey: "img-key-1", Caption: ""}},
+		MediaKeys:               []Media{{Url: "img-key-1"}},
 		Address:                 "1 Test Street",
 	}
 }

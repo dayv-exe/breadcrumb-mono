@@ -103,9 +103,9 @@ func handleUpdateProfilePicture(ctx context.Context, req events.APIGatewayV2HTTP
 	}
 
 	err := helpers.NewUserHelper(ctx).UpdateProfilePic(userId, models.Media{
-		Index:        0,
-		MediaKey:     imageKey,
-		ThumbnailKey: thumbnailKey,
+		Index:     0,
+		Url:       imageKey,
+		Thumbnail: thumbnailKey,
 	})
 	if err != nil {
 		return models.ServerSideErrorResponse("Failed to update profile picture, try again", err), nil

@@ -44,8 +44,8 @@ func (m *DraftMediaFlagHelper) RemoveDraftMediaFlags(userid string, mediaKeys []
 	}
 
 	for _, key := range mediaKeys {
-		add(key.MediaKey)
-		add(key.ThumbnailKey)
+		add(key.Url)
+		add(key.Thumbnail)
 	}
 
 	if len(transactions) == 0 {

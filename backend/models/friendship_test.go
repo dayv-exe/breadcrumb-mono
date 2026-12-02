@@ -14,7 +14,7 @@ func TestNewFriendship(t *testing.T) {
 			Nickname: "Al",
 		},
 		UserPersonalInfo: UserPersonalInfo{
-			ProfilePicture: Media{ThumbnailKey: "alice.jpg"},
+			ProfilePicture: Media{Thumbnail: "alice.jpg"},
 		},
 	}
 	other := User{
@@ -24,7 +24,7 @@ func TestNewFriendship(t *testing.T) {
 			Nickname: "Bobby",
 		},
 		UserPersonalInfo: UserPersonalInfo{
-			ProfilePicture: Media{ThumbnailKey: "bob.jpg"},
+			ProfilePicture: Media{Thumbnail: "bob.jpg"},
 		},
 	}
 
@@ -34,7 +34,7 @@ func TestNewFriendship(t *testing.T) {
 	if forCurrent.FriendId != other.Userid ||
 		forCurrent.Name != other.Name ||
 		forCurrent.Nickname != other.Nickname ||
-		forCurrent.PictureUrl != other.ProfilePicture.ThumbnailKey {
+		forCurrent.PictureUrl != other.ProfilePicture.Thumbnail {
 		t.Errorf("current side mapped wrong user: %+v", forCurrent)
 	}
 
@@ -42,7 +42,7 @@ func TestNewFriendship(t *testing.T) {
 	if forOther.FriendId != current.Userid ||
 		forOther.Name != current.Name ||
 		forOther.Nickname != current.Nickname ||
-		forOther.PictureUrl != current.ProfilePicture.ThumbnailKey {
+		forOther.PictureUrl != current.ProfilePicture.Thumbnail {
 		t.Errorf("reciprocal side mapped wrong user: %+v", forOther)
 	}
 

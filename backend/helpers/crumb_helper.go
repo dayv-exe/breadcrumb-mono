@@ -305,15 +305,15 @@ func (h *crumbHelper) GetCrumbContent(crumbId string) (*resItem, error) {
 	cloudfrontHelper := NewCloudfrontHelper(h.Ctx)
 
 	for _, media := range crumb.Media {
-		mediaKey, _, _ := cloudfrontHelper.GetSignedUrl(media.MediaKey, constants.CRUMB_MEDIA_URL_TTL)
-		thumbnailKey, _, _ := cloudfrontHelper.GetSignedUrl(media.ThumbnailKey, constants.CRUMB_MEDIA_URL_TTL)
+		mediaKey, _, _ := cloudfrontHelper.GetSignedUrl(media.Url, constants.CRUMB_MEDIA_URL_TTL)
+		thumbnailKey, _, _ := cloudfrontHelper.GetSignedUrl(media.Thumbnail, constants.CRUMB_MEDIA_URL_TTL)
 
 		res[media.Index] = models.Media{
-			Index:        media.Index,
-			CrumbId:      media.CrumbId,
-			MediaKey:     mediaKey,
-			ThumbnailKey: thumbnailKey,
-			Caption:      media.Caption,
+			Index:     media.Index,
+			CrumbId:   media.CrumbId,
+			Url:       mediaKey,
+			Thumbnail: thumbnailKey,
+			Caption:   media.Caption,
 		}
 	}
 

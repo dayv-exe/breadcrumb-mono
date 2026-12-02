@@ -28,7 +28,7 @@ var testUserDynamo = map[string]dbTypes.AttributeValue{
 	"friends":               &dbTypes.AttributeValueMemberS{Value: ""},
 	"profilePicture": &dbTypes.AttributeValueMemberM{Value: map[string]dbTypes.AttributeValue{
 		"index":     &dbTypes.AttributeValueMemberN{Value: "0"},
-		"media":     &dbTypes.AttributeValueMemberS{Value: "m1"},
+		"url":       &dbTypes.AttributeValueMemberS{Value: "m1"},
 		"crumbId":   &dbTypes.AttributeValueMemberS{Value: ""},
 		"thumbnail": &dbTypes.AttributeValueMemberS{Value: "t1"},
 		"caption":   &dbTypes.AttributeValueMemberS{Value: ""},
@@ -44,8 +44,8 @@ func TestUser_DatabaseFormat(t *testing.T) {
 	)
 
 	user.ProfilePicture.Index = 0
-	user.ProfilePicture.MediaKey = "m1"
-	user.ProfilePicture.ThumbnailKey = "t1"
+	user.ProfilePicture.Url = "m1"
+	user.ProfilePicture.Thumbnail = "t1"
 
 	result := *utils.ToDatabaseFormat(user)
 

@@ -27,11 +27,11 @@ type CrumbCaption struct {
 }
 
 type Media struct {
-	Index        int    `json:"index" dynamodbav:"index"`
-	CrumbId      string `json:"crumbId" dynamodbav:"crumbId"`
-	MediaKey     string `json:"media" dynamodbav:"media"`
-	ThumbnailKey string `json:"thumbnail,omitempty" dynamodbav:"thumbnail"`
-	Caption      string `json:"caption" dynamodbav:"caption"`
+	Index     int    `json:"index" dynamodbav:"index"`
+	CrumbId   string `json:"crumbId" dynamodbav:"crumbId"`
+	Url       string `json:"url" dynamodbav:"url"`
+	Thumbnail string `json:"thumbnail,omitempty" dynamodbav:"thumbnail"`
+	Caption   string `json:"caption" dynamodbav:"caption"`
 }
 
 type CrumbBody struct {
@@ -134,11 +134,11 @@ func createCrumb(crumbBody *CrumbBody, owner, otherUser, sender, receiver string
 	crumbMedia := make([]Media, 0)
 	for _, media := range crumbBody.MediaKeys {
 		crumbMedia = append(crumbMedia, Media{
-			Index:        media.Index,
-			CrumbId:      crumbId,
-			MediaKey:     media.MediaKey,
-			ThumbnailKey: media.ThumbnailKey,
-			Caption:      media.Caption,
+			Index:     media.Index,
+			CrumbId:   crumbId,
+			Url:       media.Url,
+			Thumbnail: media.Thumbnail,
+			Caption:   media.Caption,
 		})
 	}
 
@@ -202,7 +202,7 @@ func ConvertToCrumbs(items []map[string]types.AttributeValue) *[]Crumb {
 func ConvertToCrumbMarkers(items []map[string]types.AttributeValue) *[]CrumbMarkerDetails {
 	return utils.DatabaseItemsToStructs(items, func(cmd *CrumbMarkerDetails) {
 		cmd.UserId = strings.TrimPrefix(cmd.UserId, UserPkPrefix)
-		cmd.Thumbnail = utils.GetUnsignedUrlForKey(cmd.ProfilePicture.ThumbnailKey)
+		cmd.Thumbnail = utils.GetUnsignedUrlForKey(cmd.ProfilePicture.Thumbnail)
 	})
 }
 

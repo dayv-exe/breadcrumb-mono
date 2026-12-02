@@ -275,12 +275,12 @@ func (u *userHelper) UpdateProfilePic(userId string, newProfilePicture models.Me
 	s3Helper := NewS3Helper(u.Ctx)
 
 	// TODO: if err then add del operation to queue and try again
-	if strings.TrimSpace(oldProfilePic.MediaKey) != "" {
-		s3Helper.DeleteObj(oldProfilePic.MediaKey)
+	if strings.TrimSpace(oldProfilePic.Url) != "" {
+		s3Helper.DeleteObj(oldProfilePic.Url)
 	}
 
-	if strings.TrimSpace(oldProfilePic.ThumbnailKey) != "" {
-		s3Helper.DeleteObj(oldProfilePic.ThumbnailKey)
+	if strings.TrimSpace(oldProfilePic.Thumbnail) != "" {
+		s3Helper.DeleteObj(oldProfilePic.Thumbnail)
 	}
 
 	update := expression.Set(

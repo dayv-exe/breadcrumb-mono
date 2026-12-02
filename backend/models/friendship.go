@@ -38,22 +38,22 @@ func NewFriendship(currentUser, otherUser User, createdAt int64) (*Friendship, *
 	ts := time.Now().Unix()
 
 	return &Friendship{
-			FriendId:   otherUser.Userid,
-			PictureUrl: otherUser.ProfilePicture.ThumbnailKey,
-			Name:       otherUser.Name,
-			Nickname:   otherUser.Nickname,
-			Timestamp:  ts,
-			Status:     constants.FRIENDSHIP_STATUS_ACTIVE,
-			CreatedAt:  createdAt,
-		}, &Friendship{
-			FriendId:   currentUser.Userid,
-			PictureUrl: currentUser.ProfilePicture.ThumbnailKey,
-			Name:       currentUser.Name,
-			Nickname:   currentUser.Nickname,
-			Timestamp:  ts,
-			Status:     constants.FRIENDSHIP_STATUS_ACTIVE,
-			CreatedAt:  createdAt,
-		}
+		FriendId:   otherUser.Userid,
+		PictureUrl: otherUser.ProfilePicture.Thumbnail,
+		Name:       otherUser.Name,
+		Nickname:   otherUser.Nickname,
+		Timestamp:  ts,
+		Status:     constants.FRIENDSHIP_STATUS_ACTIVE,
+		CreatedAt:  createdAt,
+	}, &Friendship{
+		FriendId:   currentUser.Userid,
+		PictureUrl: currentUser.ProfilePicture.Thumbnail,
+		Name:       currentUser.Name,
+		Nickname:   currentUser.Nickname,
+		Timestamp:  ts,
+		Status:     constants.FRIENDSHIP_STATUS_ACTIVE,
+		CreatedAt:  createdAt,
+	}
 }
 
 func (f *Friendship) ApplyPrefixes() {

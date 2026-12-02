@@ -58,18 +58,18 @@ func handleGetProfilePictureUrl(ctx context.Context, req events.APIGatewayV2HTTP
 		return models.ServerSideErrorResponse("Failed to get media key!", err), nil
 	}
 
-	signedKeyUrl, _, err := helpers.NewCloudfrontHelper(ctx).GetSignedUrl(key.MediaKey, constants.PROFILE_PICTURE_URL_TTL)
+	signedKeyUrl, _, err := helpers.NewCloudfrontHelper(ctx).GetSignedUrl(key.Url, constants.PROFILE_PICTURE_URL_TTL)
 	if err != nil {
 		return models.ServerSideErrorResponse("Failed to get signed url!", err), nil
 	}
 
-	signedThumbnailKeyUrl, _, err := helpers.NewCloudfrontHelper(ctx).GetSignedUrl(key.ThumbnailKey, constants.PROFILE_PICTURE_URL_TTL)
+	signedThumbnailKeyUrl, _, err := helpers.NewCloudfrontHelper(ctx).GetSignedUrl(key.Thumbnail, constants.PROFILE_PICTURE_URL_TTL)
 	if err != nil {
 		return models.ServerSideErrorResponse("Failed to get signed url!", err), nil
 	}
 
 	return models.SuccessfulGetRequestResponse(models.Media{
-		MediaKey:     signedKeyUrl,
-		ThumbnailKey: signedThumbnailKeyUrl,
+		Url:       signedKeyUrl,
+		Thumbnail: signedThumbnailKeyUrl,
 	}, nil), nil
 }
