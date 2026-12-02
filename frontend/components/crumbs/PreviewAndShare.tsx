@@ -52,14 +52,7 @@ export default function PreviewAndShare({ closeSheet }: props) {
     }
   })
   function handleDiscardAllMedia() {
-    let keys: string[] = []
-
-    mediaPreview.map(m => {
-      if (m.uploadState.storageKey) keys.push(m.uploadState.storageKey)
-      if (m.uploadState.thumbnailStorageKey) keys.push(m.uploadState.thumbnailStorageKey)
-    })
-
-    deleteDraftMedia(keys)
+    deleteDraftMedia(mediaPreview)
     discardAllMedia()
   }
 

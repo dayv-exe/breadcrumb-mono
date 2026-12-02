@@ -1,9 +1,9 @@
-import { deleteDraftMedia } from "@/api/deleteDraftMedia";
 import { Media } from "@/api/models/media";
 import { MediaData } from "@/constants/media";
 import { Colors } from "@/constants/theme";
 import { useMediaStore } from "@/utils/mediaStore";
 // import { Image } from "expo-image";
+import { deleteDraftMedia } from "@/api/deleteDraftMedia";
 import { Trash2Icon } from "lucide-react-native";
 import { ComponentRef, useRef, useState } from "react";
 import { Image, StyleProp, StyleSheet, TextInput, TouchableOpacity, useWindowDimensions, View, ViewStyle } from "react-native";
@@ -51,11 +51,7 @@ export default function CrumbView(props: props) {
   const handleRemoveCrumb = () => {
     if (props.type === "readonly") return
     const mediaData = props.mediaData
-    let keys = []
-    if (mediaData.uploadState.storageKey) keys.push(mediaData.uploadState.storageKey)
-    if (mediaData.uploadState.thumbnailStorageKey) keys.push(mediaData.uploadState.thumbnailStorageKey)
-
-    deleteDraftMedia(keys)
+    deleteDraftMedia([mediaData])
     removeCrumb(mediaData.id)
   }
 
