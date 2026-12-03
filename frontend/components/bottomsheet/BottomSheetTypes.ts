@@ -1,5 +1,5 @@
 import { ReactNode } from "react";
-import { AnimatableNumericValue, ViewStyle } from "react-native";
+import { ViewStyle } from "react-native";
 
 export type BottomSheetOptions = {
   content: ReactNode
@@ -14,8 +14,9 @@ export type BottomSheetOptions = {
   reduceAnimations?: boolean
   fullExpansionOnOpen?: boolean
   absoluteFill?: boolean
-  borderRadius?: string | AnimatableNumericValue | undefined
+  borderRadius?: string | ViewStyle["borderRadius"] | undefined
   isScrollableContent?: boolean
   useRawComponent?: boolean
+  anchoredComponent?: ReactNode
   onChange?: (position: number) => void
 };

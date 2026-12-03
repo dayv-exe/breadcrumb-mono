@@ -77,7 +77,7 @@ export default function CustomButton({ labelText = "button", type = "faded", wid
   }
 
   return (
-    <TouchableOpacity activeOpacity={pressedOpacity} disabled={disabled} onLongPress={handleLongPress} delayLongPress={150} onPress={() => {
+    <TouchableOpacity activeOpacity={pressedOpacity} disabled={disabled} onLongPress={handleLongPress} delayLongPress={125} onPress={() => {
       // debounce clicks and disable clicks is button is in loading state
       if (!clicked) {
         if (!allowMultipleClicks) { setClicked(true) }

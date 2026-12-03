@@ -6,8 +6,9 @@ import BottomSheet, {
   BottomSheetView,
 } from '@gorhom/bottom-sheet';
 import { createContext, ReactNode, RefObject, useCallback, useContext, useRef, useState } from 'react';
-import { StyleSheet, useWindowDimensions } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { SharedValue, useSharedValue } from 'react-native-reanimated';
+import { AnchoredLayer } from './AnchoredLayer';
 import { BottomSheetOptions } from './BottomSheetTypes';
 
 type BottomSheetContextType = {
@@ -101,12 +102,20 @@ const Sheet = ({ options, sheetRef, animatedPosition, onClose }: SheetProps) => 
 
   const renderBackdrop = useCallback(
     (props: BottomSheetBackdropProps) => (
-      <BottomSheetBackdrop
-        {...props}
-        appearsOnIndex={0}
-        disappearsOnIndex={-1}
-        pressBehavior={tapOutsideDismiss ? 'close' : 'none'}
-      />
+      <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
+        <BottomSheetBackdrop
+          {...props}
+          appearsOnIndex={0}
+          disappearsOnIndex={-1}
+          pressBehavior={tapOutsideDismiss ? 'close' : 'none'}
+        />
+
+        {options.anchoredComponent && (
+          <AnchoredLayer animatedIndex={props.animatedIndex}>
+            {options.anchoredComponent}
+          </AnchoredLayer>
+        )}
+      </View>
     ),
     [tapOutsideDismiss]
   )
