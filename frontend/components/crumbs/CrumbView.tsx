@@ -43,9 +43,11 @@ export default function CrumbView(props: props) {
   const {
     removeCrumb,
     updateCaption,
+    toggleFilter,
   } = useMediaStore(useShallow(s => ({
     updateCaption: s.updateMediaCaption,
     removeCrumb: s.remove,
+    toggleFilter: s.toggleFilter,
   })))
 
   const handleRemoveCrumb = () => {
@@ -58,7 +60,7 @@ export default function CrumbView(props: props) {
   const getImageUri = () => {
     if (props.type === "preview") {
       const LocalMedia = props.LocalMedia
-      return LocalMedia.type === "video" ? LocalMedia.thumbnail : LocalMedia.raw
+      return LocalMedia.type === "video" ? LocalMedia.thumbnail : LocalMedia.filterEnabled ? LocalMedia.filtered : LocalMedia.raw
     }
 
     const media = props.media
@@ -135,6 +137,7 @@ export default function CrumbView(props: props) {
             backgroundColor: "rgba(0, 0, 0, .175)"
           }}
           freed
+          handleClick={() => toggleFilter(props.LocalMedia.id)}
         >
           <BlendIcon stroke="white" strokeWidth={2.5} size={20} />
         </CustomButton>}

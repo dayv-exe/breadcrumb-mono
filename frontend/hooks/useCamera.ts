@@ -1,5 +1,6 @@
 import { MAX_PREVIEW_MEDIA, MAX_VIDEO_DURATION_MILLISECONDS } from "@/constants/appConstants";
 import { createLocalMedia } from "@/constants/media";
+import { applyFilmLook } from "@/utils/applyFilmLook";
 import { useMediaStore } from "@/utils/mediaStore";
 import * as Haptics from "expo-haptics";
 import React, { useEffect, useMemo, useRef, useState } from "react";
@@ -43,11 +44,12 @@ function normalizeFileUri(path: string) {
 }
 
 export function useCamera(): useCameraReturnType {
-  const { add, setIsRecording, media } = useMediaStore(
+  const { add, setIsRecording, media, updateFilteredUri, } = useMediaStore(
     useShallow(s => ({
       add: s.add,
       setIsRecording: s.setIsRecording,
       media: s.media,
+      updateFilteredUri: s.updateFilteredUri,
     }))
   );
   const mediaPrevLen = useRef(media.length)
@@ -171,6 +173,7 @@ export function useCamera(): useCameraReturnType {
     if (cameraRef.current) {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Rigid)
       try {
+        const id = uuidv4()
         const photo = await cameraRef.current.takePhoto({
           flash: useFlash,
           enableShutterSound: false
@@ -178,7 +181,7 @@ export function useCamera(): useCameraReturnType {
         shutterSignal.set(shutterSignal.get() + 1)
         add(
           createLocalMedia(
-            uuidv4(),
+            id,
             normalizeFileUri(photo.path),
             "photo",
             {
@@ -187,6 +190,9 @@ export function useCamera(): useCameraReturnType {
             }
           )
         );
+
+        const filteredPhoto = await applyFilmLook(photo.path)
+        updateFilteredUri(id, filteredPhoto.uri)
       } catch (error) {
         console.error("Error taking photo:", error);
       }

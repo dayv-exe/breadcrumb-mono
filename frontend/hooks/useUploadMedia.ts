@@ -121,8 +121,8 @@ export function useUploadMedia({
       const hasThumbnail = validFile.thumbnail && media.thumbnail
       const thumbnailStorageKey = validFile.thumbnail?.storageKey ?? ""
 
-      const hasFiltered = validFile.filtered && media.filtered
-      const filteredStorageKey = validFile.filtered?.storageKey ?? ""
+      // const hasFiltered = validFile.filtered && media.filtered
+      // const filteredStorageKey = validFile.filtered?.storageKey ?? ""
 
       try {
         if (!uploadedParts.has(media.raw)) {
@@ -137,29 +137,20 @@ export function useUploadMedia({
           }
         }
 
-        if (hasFiltered) {
-          if (!uploadedParts.has(media.filtered!)) {
-            await uploadFile(validFile.filtered!);
-            addUpload(media.filtered!);
-          }
-        }
+        // if (hasFiltered) {
+        //   if (!uploadedParts.has(media.filtered!)) {
+        //     await uploadFile(validFile.filtered!);
+        //     addUpload(media.filtered!);
+        //   }
+        // }
 
         updateUploadState(media.id, {
           status: "complete",
           error: null,
           thumbnailStorageKey: thumbnailStorageKey,
           rawStorageKey: validFile.raw.storageKey,
-          filteredStorageKey: filteredStorageKey,
+          // filteredStorageKey: filteredStorageKey,
         });
-
-        console.log(
-          media.id, {
-          status: "complete",
-          error: null,
-          thumbnailStorageKey: thumbnailStorageKey,
-          rawStorageKey: validFile.raw.storageKey,
-          filteredStorageKey: filteredStorageKey,
-        })
 
         return validFile;
       } catch (error) {

@@ -27,6 +27,7 @@ type MediaState = {
 
   uploadedFiles: ReadonlySet<string>
   addUploadedFile: (path: string) => void
+  toggleFilter: (id: string) => void
 };
 
 const initialState = {
@@ -96,6 +97,8 @@ export const useMediaStore = create<MediaState>((set, get) => {
           ...m, filtered: uri, uploadState: { ...m.uploadState, status: "pending" }
         } : m)
       }))
+
+      console.log(get().media.map(m => m.filtered))
     },
 
     addUploadedFile: (path) => {
@@ -113,5 +116,13 @@ export const useMediaStore = create<MediaState>((set, get) => {
       set((state) => ({
         media: state.media.map((i) => (i.id === id ? { ...i, uploadState: patch } : i)),
       })),
+
+    toggleFilter: (id) => {
+      set(s => ({
+        media: s.media.map(m => m.id === id ? {
+          ...m, filterEnabled: !m.filterEnabled
+        } : m)
+      }))
+    }
   }
 })

@@ -27,6 +27,7 @@ export const createLocalMedia = (id: string, rawUri: string, type: MediaType, op
     width: options?.width,
     height: options?.height,
     uploadState: defaultLocalMediaUploadState(),
+    filterEnabled: false,
   }
 }
 
@@ -45,4 +46,5 @@ export type LocalMedia = {
   resizeMode: "cover" | "contain";
   caption?: string
   isPlaceholder?: boolean
+  filterEnabled: boolean
 };

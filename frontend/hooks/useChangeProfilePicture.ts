@@ -54,11 +54,11 @@ export default function useChangeProfilePicture({ cleanUpFn }: useChangeProfileP
       // to avoid conditional chaining inside try catch
       let t = ""
       if (file.thumbnail) {
-        t = file.thumbnail.mediaKey
+        t = file.thumbnail.storageKey
       }
 
       await updateProfilePictureKey({
-        imageKey: file.media.mediaKey,
+        imageKey: file.raw.storageKey,
         thumbnailKey: t
       })
 
