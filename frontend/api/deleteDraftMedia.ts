@@ -4,7 +4,7 @@ import { LocalMedia } from "@/constants/media";
 export async function deleteDraftMedia(LocalMedias: LocalMedia[]) {
   const storageKeys: string[] = []
   LocalMedias.forEach(file => {
-    if (file.uploadState.storageKey) storageKeys.push(file.uploadState.storageKey)
+    if (file.uploadState.rawStorageKey) storageKeys.push(file.uploadState.rawStorageKey)
     if (file.uploadState.thumbnailStorageKey) storageKeys.push(file.uploadState.thumbnailStorageKey)
   })
   if (storageKeys.length === 0) {

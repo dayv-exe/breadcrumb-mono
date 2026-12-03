@@ -134,7 +134,7 @@ export function useUploadMedia({
           status: "complete",
           error: null,
           thumbnailStorageKey: thumbnailStorageKey,
-          storageKey: validFile.raw.storageKey
+          rawStorageKey: validFile.raw.storageKey
         });
 
         // deleteUploadedFilesLocally([media]);

@@ -4,7 +4,8 @@ export type MediaType = "photo" | "video" | "profilePhoto" | null;
 export type UploadState = {
   status: "pending" | "uploading" | "failed" | "complete"
   error: Error | null
-  storageKey?: string
+  rawStorageKey?: string
+  filteredStorageKey?: string
   thumbnailStorageKey?: string
 }
 

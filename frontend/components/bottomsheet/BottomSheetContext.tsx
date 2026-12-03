@@ -117,7 +117,7 @@ const Sheet = ({ options, sheetRef, animatedPosition, onClose }: SheetProps) => 
         )}
       </View>
     ),
-    [tapOutsideDismiss]
+    [options.anchoredComponent, tapOutsideDismiss]
   )
 
   let body: ReactNode
