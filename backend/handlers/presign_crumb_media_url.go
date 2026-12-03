@@ -7,6 +7,8 @@ import (
 	"backend/utils"
 	"context"
 	"encoding/json"
+	"fmt"
+	"log"
 	"strings"
 
 	"github.com/aws/aws-lambda-go/events"
@@ -38,75 +40,68 @@ func HandlePresignMediaUrl(ctx context.Context, req events.APIGatewayV2HTTPReque
 
 	validFiles := make([]models.PresignedMedia, 0)
 
-	for _, file := range body.Files {
-
+	generatePresignedFile := func(filePath string) (*models.PresignedFile, error) {
 		// get the key
-		media, err := utils.GenerateMediaKey(userid, nonCompositeCrumbId, file.Raw, false)
+		key, err := utils.GenerateMediaKey(userid, nonCompositeCrumbId, filePath, false)
 		if err != nil {
-			return models.ServerSideErrorResponse("Failed to generate key for media", err), nil
+			log.Printf("ERROR: %v", err)
+			return nil, fmt.Errorf("Failed to generate key for media.")
 		}
 
 		// sign the url
 		presignedMediaUploads, err := s3Helper.PresignUrl(
-			helpers.PresignUrlInput{Key: media.Key, ContentType: media.ContentType},
+			helpers.PresignUrlInput{Key: key.Key, ContentType: key.ContentType},
 			nil,
 		)
 		if err != nil {
-			return models.ServerSideErrorResponse("Failed to generate upload url for media", err), nil
+			log.Printf("ERROR: %v", err)
+			return nil, fmt.Errorf("Failed to generate upload url for media")
 		}
 
 		// create the file to send back to client
-		presignedMediaFile := models.PresignedFile{
-			FileName:    file.Raw,
-			ContentType: media.ContentType,
-			StorageKey:  media.Key,
+		return &models.PresignedFile{
+			FileName:    filePath,
+			ContentType: key.ContentType,
+			StorageKey:  key.Key,
 			UploadUrl:   presignedMediaUploads.URL,
 			Fields:      presignedMediaUploads.Values,
+		}, nil
+	}
+
+	for _, file := range body.Files {
+
+		validFile := models.PresignedMedia{
+			Type: file.Type,
 		}
 
-		// THUMBNAIL
+		// sign raw media
+		presignedRaw, err := generatePresignedFile(file.Raw)
+		if err != nil {
+			return models.ServerSideErrorResponse(err.Error(), err), nil
+		}
+		validFile.Raw = *presignedRaw
+
+		// sign THUMBNAIL
 		if strings.TrimSpace(file.Thumbnail) != "" {
-			// get the key
-			thumbnail, err := utils.GenerateMediaKey(userid, nonCompositeCrumbId, file.Thumbnail, true)
+			presignedThumbnail, err := generatePresignedFile(file.Thumbnail)
 			if err != nil {
-				return models.ServerSideErrorResponse("Failed to generate key for thumbnail", err), nil
+				return models.ServerSideErrorResponse(err.Error(), err), nil
 			}
 
-			// sign the key
-			presignedThumbnailUpload, err := s3Helper.PresignUrl(
-				helpers.PresignUrlInput{Key: thumbnail.Key, ContentType: thumbnail.ContentType},
-				nil,
-			)
-			if err != nil {
-				return models.ServerSideErrorResponse("Failed to generate upload url for thumbnail", err), nil
-			}
-
-			// add key to be sent
-			presignedThumbnailFile := models.PresignedFile{
-				FileName:    file.Thumbnail,
-				ContentType: thumbnail.ContentType,
-				StorageKey:  thumbnail.Key,
-				UploadUrl:   presignedThumbnailUpload.URL,
-				Fields:      presignedThumbnailUpload.Values,
-			}
-
-			validFiles = append(validFiles,
-				models.PresignedMedia{
-					Raw:       presignedMediaFile,
-					Thumbnail: presignedThumbnailFile,
-					Type:      file.Type,
-				},
-			)
-
-			continue
+			validFile.Thumbnail = *presignedThumbnail
 		}
 
-		validFiles = append(validFiles,
-			models.PresignedMedia{
-				Raw:  presignedMediaFile,
-				Type: file.Type,
-			},
-		)
+		// sign filtered
+		if strings.TrimSpace(file.Filtered) != "" {
+			presignedFiltered, err := generatePresignedFile(file.Filtered)
+			if err != nil {
+				return models.ServerSideErrorResponse(err.Error(), err), nil
+			}
+
+			validFile.Filtered = *presignedFiltered
+		}
+
+		validFiles = append(validFiles, validFile)
 	}
 
 	res := models.PresignResponse{
