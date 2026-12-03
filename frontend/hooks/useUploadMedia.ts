@@ -4,6 +4,7 @@ import { useGetPresignedUrl } from "@/hooks/queries/useGetPresignedUrl";
 import { compressImage } from "@/utils/imageCompression";
 import { useMediaStore } from "@/utils/mediaStore";
 import { File } from "expo-file-system";
+import { useShallow } from "zustand/shallow";
 
 export function deleteUploadedFilesLocally(processedMedia: LocalMedia[]) {
   for (const med of processedMedia) {
@@ -52,6 +53,10 @@ export function useUploadMedia({
 }: Options = {}) {
   const { mutateAsync: getPresignedUrl } = useGetPresignedUrl();
   const updateUploadState = useMediaStore((s) => s.updateUploadState);
+  const { uploadedParts, addUpload } = useMediaStore(useShallow(s => ({
+    uploadedParts: s.uploadedFiles,
+    addUpload: s.addUploadedFile,
+  })))
 
   const uploadFile = async (file: PresignedFile) => {
     const formData = new FormData();
@@ -87,7 +92,6 @@ export function useUploadMedia({
     media: LocalMedia,
     nonCompositeId?: string
   ): Promise<PresignedMedia> => {
-    const uploadedParts = new Set<string>();
     let lastError: unknown;
 
     for (let attempt = 0; attempt <= maxRetries; attempt++) {
@@ -117,16 +121,26 @@ export function useUploadMedia({
       const hasThumbnail = validFile.thumbnail && media.thumbnail
       const thumbnailStorageKey = validFile.thumbnail?.storageKey ?? ""
 
+      const hasFiltered = validFile.filtered && media.filtered
+      const filteredStorageKey = validFile.filtered?.storageKey ?? ""
+
       try {
         if (!uploadedParts.has(media.raw)) {
           await uploadFile(validFile.raw);
-          uploadedParts.add(media.raw);
+          addUpload(media.raw);
         }
 
         if (hasThumbnail) {
           if (!uploadedParts.has(media.thumbnail!)) {
             await uploadFile(validFile.thumbnail!);
-            uploadedParts.add(media.thumbnail!);
+            addUpload(media.thumbnail!);
+          }
+        }
+
+        if (hasFiltered) {
+          if (!uploadedParts.has(media.filtered!)) {
+            await uploadFile(validFile.filtered!);
+            addUpload(media.filtered!);
           }
         }
 
@@ -134,10 +148,19 @@ export function useUploadMedia({
           status: "complete",
           error: null,
           thumbnailStorageKey: thumbnailStorageKey,
-          rawStorageKey: validFile.raw.storageKey
+          rawStorageKey: validFile.raw.storageKey,
+          filteredStorageKey: filteredStorageKey,
         });
 
-        // deleteUploadedFilesLocally([media]);
+        console.log(
+          media.id, {
+          status: "complete",
+          error: null,
+          thumbnailStorageKey: thumbnailStorageKey,
+          rawStorageKey: validFile.raw.storageKey,
+          filteredStorageKey: filteredStorageKey,
+        })
+
         return validFile;
       } catch (error) {
         lastError = error;

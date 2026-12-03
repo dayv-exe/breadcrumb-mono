@@ -4,7 +4,7 @@ import { Colors } from "@/constants/theme";
 import { useMediaStore } from "@/utils/mediaStore";
 // import { Image } from "expo-image";
 import { deleteDraftMedia } from "@/api/deleteDraftMedia";
-import { Trash2Icon } from "lucide-react-native";
+import { BlendIcon, Trash2Icon } from "lucide-react-native";
 import { ComponentRef, useRef, useState } from "react";
 import { Image, StyleProp, StyleSheet, TextInput, TouchableOpacity, useWindowDimensions, View, ViewStyle } from "react-native";
 import { useShallow } from "zustand/shallow";
@@ -124,6 +124,19 @@ export default function CrumbView(props: props) {
           handleClick={handleRemoveCrumb}
         >
           <Trash2Icon stroke="white" strokeWidth={2.5} size={20} />
+        </CustomButton>}
+
+        {props.type === "preview" && props.LocalMedia.filtered && <CustomButton
+          customStyle={{
+            position: "absolute",
+            right: 5,
+            top: 50,
+            padding: 5,
+            backgroundColor: "rgba(0, 0, 0, .175)"
+          }}
+          freed
+        >
+          <BlendIcon stroke="white" strokeWidth={2.5} size={20} />
         </CustomButton>}
       </View>
       <TouchableOpacity

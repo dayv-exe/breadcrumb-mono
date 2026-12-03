@@ -17,18 +17,23 @@ type MediaState = {
 
   add: (item: LocalMedia) => void;
   updateMediaCaption: (id: string, text: string) => void;
+  updateFilteredUri: (id: string, uri: string) => void
   remove: (id: string) => void;
   clear: () => void;
 
   next: () => LocalMedia | undefined;
   updateUploadState: (id: string, patch: UploadState) => void;
   getUploadState: (id: string) => UploadState | undefined
+
+  uploadedFiles: ReadonlySet<string>
+  addUploadedFile: (path: string) => void
 };
 
 const initialState = {
   media: [],
   isRecording: false,
-  noncompositeCrumbId: ""
+  noncompositeCrumbId: "",
+  uploadedFiles: new Set<string>()
 };
 
 export const useMediaStore = create<MediaState>((set, get) => {
@@ -59,12 +64,43 @@ export const useMediaStore = create<MediaState>((set, get) => {
       if (get().media.length === 1) {
         newId = ""
       }
-      set((state) => ({ media: state.media.filter((i) => i.id !== id), noncompositeCrumbId: newId }))
+
+      const localMedia = get().media.find((i) => i.id !== id)
+
+      set((state) => {
+        // delete removed media's files from uploaded file tracking set
+        const newList = new Set(state.uploadedFiles)
+        if (localMedia) {
+          newList.delete(localMedia.raw)
+          newList.delete(localMedia.filtered ?? "")
+          newList.delete(localMedia.thumbnail ?? "")
+        }
+
+        return {
+          media: state.media.filter((i) => i.id !== id),
+          noncompositeCrumbId: newId,
+          uploadedFiles: newList,
+        }
+      })
     },
 
     updateMediaCaption: (id, text) => {
       set(state => ({
         media: state.media.map(m => (m.id === id ? { ...m, caption: text } : m))
+      }))
+    },
+
+    updateFilteredUri: (id, uri) => {
+      set(state => ({
+        media: state.media.map(m => (m.id === id) ? {
+          ...m, filtered: uri, uploadState: { ...m.uploadState, status: "pending" }
+        } : m)
+      }))
+    },
+
+    addUploadedFile: (path) => {
+      set(s => ({
+        uploadedFiles: new Set(s.uploadedFiles).add(path)
       }))
     },
 
