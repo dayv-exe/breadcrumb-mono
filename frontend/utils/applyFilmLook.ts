@@ -1,5 +1,6 @@
 import { BlendMode, ImageFormat, Skia, TileMode, vec } from "@shopify/react-native-skia";
 import { File, Paths } from "expo-file-system";
+import { normalizeFileUri } from "./imageCompression";
 
 // ---- tuning knobs ----
 const MAX_SIZE = 2048;
@@ -14,16 +15,16 @@ const POLAROID_MATRIX = [
   0.88, 0.10, 0.02, 0, 0.04,
   0.06, 0.80, 0.06, 0, 0.09,
   0.04, 0.10, 0.62, 0, 0.11,
-  0,    0,    0,    1, 0,
+  0, 0, 0, 1, 0,
 ];
 
 // keeps only bright areas, white-ish (slightly warm) darker becomes black,
 // which Screen blending ignores.
 const BLOOM_MATRIX = [
-  0.6,  1.18, 0.22, 0, -1.4,
-  0.6,  1.18, 0.22, 0, -1.4,
-  0.55, 1.1,  0.2,  0, -1.35,
-  0,    0,    0,    1, 0,
+  0.6, 1.18, 0.22, 0, -1.4,
+  0.6, 1.18, 0.22, 0, -1.4,
+  0.55, 1.1, 0.2, 0, -1.35,
+  0, 0, 0, 1, 0,
 ];
 
 const GRAIN = Skia.RuntimeEffect.Make(`
@@ -42,7 +43,7 @@ const GRAIN = Skia.RuntimeEffect.Make(`
 `)!;
 
 export async function applyFilmLook(uri: string) {
-  const data = await Skia.Data.fromURI(uri);
+  const data = await Skia.Data.fromURI(normalizeFileUri(uri));
   const src = Skia.Image.MakeImageFromEncoded(data);
   if (!src) throw new Error("Could not decode photo");
 
@@ -107,6 +108,5 @@ export async function applyFilmLook(uri: string) {
 
   const file = new File(Paths.cache, `crumb-${Date.now()}.jpg`);
   file.write(bytes);
-
   return { uri: file.uri, width: out, height: out };
 }

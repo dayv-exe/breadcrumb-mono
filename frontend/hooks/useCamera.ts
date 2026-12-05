@@ -1,6 +1,7 @@
 import { MAX_PREVIEW_MEDIA, MAX_VIDEO_DURATION_MILLISECONDS } from "@/constants/appConstants";
 import { createLocalMedia } from "@/constants/media";
 import { applyFilmLook } from "@/utils/applyFilmLook";
+import { normalizeFileUri } from "@/utils/imageCompression";
 import { useMediaStore } from "@/utils/mediaStore";
 import * as Haptics from "expo-haptics";
 import React, { useEffect, useMemo, useRef, useState } from "react";
@@ -38,10 +39,6 @@ type useCameraReturnType = {
   cameraRef: React.RefObject<Camera | null>;
   useFlash: "on" | "off";
 };
-
-function normalizeFileUri(path: string) {
-  return path.startsWith("file://") ? path : `file://${path}`;
-}
 
 export function useCamera(): useCameraReturnType {
   const { add, setIsRecording, media, updateFilteredUri, } = useMediaStore(
@@ -133,13 +130,13 @@ export function useCamera(): useCameraReturnType {
           },
         );
 
-        await cameraRef.current.startRecording({
+        cameraRef.current.startRecording({
           flash: useFlash,
           fileType: "mp4",
           videoCodec: "h265",
           onRecordingFinished: async (video: VideoFile) => {
-            const path = normalizeFileUri(video.path)
-            const thumbnail = normalizeFileUri(await (await createVideoThumbnail(path)).path)
+            const path = normalizeFileUri(video.path);
+            const thumbnail = normalizeFileUri(await (await createVideoThumbnail(path)).path);
             add(
               createLocalMedia(
                 uuidv4(),
@@ -151,8 +148,8 @@ export function useCamera(): useCameraReturnType {
               )
             );
             if (shouldAutoRestart.current) {
-              shouldAutoRestart.current = false
-              startRecording()
+              shouldAutoRestart.current = false;
+              startRecording();
             } else {
               // setShowMediaPreview(true)
             }
