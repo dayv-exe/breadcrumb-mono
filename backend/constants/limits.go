@@ -54,6 +54,10 @@ const (
 	DEFAULT_MEDIA_DIR                   = "uploads/unprocessed"
 	PROCESSED_MEDIA_DIR                 = "uploads/processed"
 	PUBLIC_MEDIA_DIR                    = "public"
+	UPLOADABLE_TYPE_THUMBNAIL           = "thumbnail"
+	UPLOADABLE_TYPE_PICTURE             = "picture"
+	UPLOADABLE_TYPE_VIDEO               = "video"
+	UPLOADABLE_TYPE_PROFILE_PICTURE     = "profilePicture"
 )
 
 var ALLOWED_LABELS = []string{
@@ -61,6 +65,13 @@ var ALLOWED_LABELS = []string{
 	"transit_stop_label",
 	"housenum_label",
 	"airport_label",
+}
+
+var ALLOWED_UPLOADABLE_TYPE = []string{
+	"picture",
+	"video",
+	"profilePicture",
+	"thumbnail",
 }
 
 var ALLOWED_FILE_TYPES = map[string]struct{}{

@@ -7,7 +7,6 @@ import (
 	"backend/utils"
 	"context"
 	"encoding/json"
-	"strings"
 
 	"github.com/aws/aws-lambda-go/events"
 	"github.com/aws/aws-sdk-go-v2/aws"
@@ -21,88 +20,56 @@ func HandlePresignProfilePictureUrl(ctx context.Context, req events.APIGatewayV2
 		return models.InvalidRequestErrorResponse("Invalid request body"), nil
 	}
 
-	if len(body.Files) == 0 {
-		return models.InvalidRequestErrorResponse("At least one file is required"), nil
-	}
-
-	if len(body.Files) > 1 {
-		return models.InvalidRequestErrorResponse("Too many files to be uploaded at once!"), nil
+	if len(body.Files) != 2 {
+		return models.InvalidRequestErrorResponse("I need one full size image and one thumbnail for a profile picture!"), nil
 	}
 
 	s3Helper := helpers.NewS3Helper(ctx)
 
-	file := body.Files[0]
 	validFiles := make([]models.PresignedMedia, 0)
-	// get the key
-	profilePicture, err := utils.GenerateProfilePictureKey(userid, file.Raw, false)
-	if err != nil {
-		return models.ServerSideErrorResponse("Failed to generate key for profile picture", err), nil
-	}
+	seenThumbnail := false
 
-	// sign the url
-	presignedProfilePictureUpload, err := s3Helper.PresignUrl(
-		helpers.PresignUrlInput{Key: profilePicture.Key, ContentType: profilePicture.ContentType},
-		aws.Int(constants.MAX_PROFILE_PICTURE_SIZE),
-	)
-	if err != nil {
-		return models.ServerSideErrorResponse("Failed to generate upload url for profile picture", err), nil
-	}
+	for i, file := range body.Files {
+		isThumbnail := file.Type == constants.UPLOADABLE_TYPE_THUMBNAIL
+		if isThumbnail {
+			if seenThumbnail {
+				return models.InvalidRequestErrorResponse("Looks like you are trying to upload more than one thumbnail!"), nil
+			}
+			seenThumbnail = true
+		} else if i == 1 && !seenThumbnail {
+			return models.InvalidRequestErrorResponse("Looks like you are trying to upload two full size images and no thumbnail!"), nil
+		}
 
-	// create the file to send back to client
-	presignedMediaFile := models.PresignedFile{
-		FileName:    file.Raw,
-		ContentType: profilePicture.ContentType,
-		StorageKey:  profilePicture.Key,
-		UploadUrl:   presignedProfilePictureUpload.URL,
-		Fields:      presignedProfilePictureUpload.Values,
-	}
-
-	// THUMBNAIL
-	if strings.TrimSpace(file.Thumbnail) != "" {
 		// get the key
-		thumbnail, err := utils.GenerateProfilePictureKey(userid, file.Thumbnail, true)
+		profilePicture, err := utils.GenerateProfilePictureKey(userid, file.Uri, isThumbnail)
 		if err != nil {
-			return models.ServerSideErrorResponse("Failed to generate key for thumbnail", err), nil
+			return models.ServerSideErrorResponse("Failed to generate key for profile picture", err), nil
 		}
 
-		// sign the key
-		presignedThumbnailUpload, err := s3Helper.PresignUrl(
-			helpers.PresignUrlInput{Key: thumbnail.Key, ContentType: thumbnail.ContentType},
-			aws.Int(constants.MAX_PROFILE_PICTURE_THUMBNAIL_SIZE),
+		// sign the url
+		maxSize := constants.MAX_PROFILE_PICTURE_SIZE
+		if isThumbnail {
+			maxSize = constants.MAX_PROFILE_PICTURE_THUMBNAIL_SIZE
+		}
+
+		presignedProfilePictureUpload, err := s3Helper.PresignUrl(
+			helpers.PresignUrlInput{Key: profilePicture.Key, ContentType: profilePicture.ContentType},
+			aws.Int(maxSize),
 		)
 		if err != nil {
-			return models.ServerSideErrorResponse("Failed to generate upload url for thumbnail", err), nil
+			return models.ServerSideErrorResponse("Failed to generate upload url for profile picture", err), nil
 		}
 
-		// add key to be sent
-		presignedThumbnailFile := models.PresignedFile{
-			FileName:    file.Thumbnail,
-			ContentType: thumbnail.ContentType,
-			StorageKey:  thumbnail.Key,
-			UploadUrl:   presignedThumbnailUpload.URL,
-			Fields:      presignedThumbnailUpload.Values,
-		}
-
-		validFiles = append(validFiles,
-			models.PresignedMedia{
-				Raw:       presignedMediaFile,
-				Thumbnail: presignedThumbnailFile,
-				Type:      file.Type,
-			},
-		)
-
-		res := models.PresignResponse{
-			ValidFiles: validFiles,
-		}
-		return models.SuccessfulGetRequestResponse(res, nil), nil
+		// create the file to send back to client
+		validFiles = append(validFiles, models.PresignedMedia{
+			FileName:    file.Uri,
+			ContentType: profilePicture.ContentType,
+			StorageKey:  profilePicture.Key,
+			UploadUrl:   presignedProfilePictureUpload.URL,
+			Fields:      presignedProfilePictureUpload.Values,
+		})
 	}
 
-	validFiles = append(validFiles,
-		models.PresignedMedia{
-			Raw:  presignedMediaFile,
-			Type: file.Type,
-		},
-	)
 	res := models.PresignResponse{
 		ValidFiles: validFiles,
 	}

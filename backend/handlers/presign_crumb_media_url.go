@@ -7,8 +7,7 @@ import (
 	"backend/utils"
 	"context"
 	"encoding/json"
-	"fmt"
-	"log"
+	"slices"
 	"strings"
 
 	"github.com/aws/aws-lambda-go/events"
@@ -40,12 +39,20 @@ func HandlePresignMediaUrl(ctx context.Context, req events.APIGatewayV2HTTPReque
 
 	validFiles := make([]models.PresignedMedia, 0)
 
-	generatePresignedFile := func(filePath string) (*models.PresignedFile, error) {
+	for _, file := range body.Files {
+		if !slices.Contains(constants.ALLOWED_UPLOADABLE_TYPE, file.Type) || file.Type == constants.UPLOADABLE_TYPE_PROFILE_PICTURE {
+			return models.InvalidRequestErrorResponse("Invalid media type!"), nil
+		}
+
 		// get the key
-		key, err := utils.GenerateMediaKey(userid, nonCompositeCrumbId, filePath, false)
+		isThumbnail := false
+		if file.Type == constants.UPLOADABLE_TYPE_THUMBNAIL {
+			isThumbnail = true
+		}
+
+		key, err := utils.GenerateMediaKey(userid, nonCompositeCrumbId, file.Uri, isThumbnail)
 		if err != nil {
-			log.Printf("ERROR: %v", err)
-			return nil, fmt.Errorf("Failed to generate key for media.")
+			return models.ServerSideErrorResponse("Failed to generate key for media. ERROR: %v", err), nil
 		}
 
 		// sign the url
@@ -54,54 +61,17 @@ func HandlePresignMediaUrl(ctx context.Context, req events.APIGatewayV2HTTPReque
 			nil,
 		)
 		if err != nil {
-			log.Printf("ERROR: %v", err)
-			return nil, fmt.Errorf("Failed to generate upload url for media")
+			return models.ServerSideErrorResponse("Failed to generate upload url for media. ERROR: %v", err), nil
 		}
 
-		// create the file to send back to client
-		return &models.PresignedFile{
-			FileName:    filePath,
+		validFiles = append(validFiles, models.PresignedMedia{
+			FileName:    file.Uri,
 			ContentType: key.ContentType,
 			StorageKey:  key.Key,
 			UploadUrl:   presignedMediaUploads.URL,
 			Fields:      presignedMediaUploads.Values,
-		}, nil
-	}
-
-	for _, file := range body.Files {
-
-		validFile := models.PresignedMedia{
-			Type: file.Type,
-		}
-
-		// sign raw media
-		presignedRaw, err := generatePresignedFile(file.Raw)
-		if err != nil {
-			return models.ServerSideErrorResponse(err.Error(), err), nil
-		}
-		validFile.Raw = *presignedRaw
-
-		// sign THUMBNAIL
-		if strings.TrimSpace(file.Thumbnail) != "" {
-			presignedThumbnail, err := generatePresignedFile(file.Thumbnail)
-			if err != nil {
-				return models.ServerSideErrorResponse(err.Error(), err), nil
-			}
-
-			validFile.Thumbnail = *presignedThumbnail
-		}
-
-		// sign filtered
-		if strings.TrimSpace(file.Filtered) != "" {
-			presignedFiltered, err := generatePresignedFile(file.Filtered)
-			if err != nil {
-				return models.ServerSideErrorResponse(err.Error(), err), nil
-			}
-
-			validFile.Filtered = *presignedFiltered
-		}
-
-		validFiles = append(validFiles, validFile)
+			Type:        file.Type,
+		})
 	}
 
 	res := models.PresignResponse{
