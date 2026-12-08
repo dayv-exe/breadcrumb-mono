@@ -54,10 +54,9 @@ const (
 	DEFAULT_MEDIA_DIR                   = "uploads/unprocessed"
 	PROCESSED_MEDIA_DIR                 = "uploads/processed"
 	PUBLIC_MEDIA_DIR                    = "public"
-	UPLOADABLE_TYPE_THUMBNAIL           = "thumbnail"
-	UPLOADABLE_TYPE_PICTURE             = "picture"
-	UPLOADABLE_TYPE_VIDEO               = "video"
-	UPLOADABLE_TYPE_PROFILE_PICTURE     = "profilePicture"
+	UPLOADABLE_PART_THUMBNAIL           = "thumbnail"
+	UPLOADABLE_PART_RAW                 = "raw"
+	UPLOADABLE_PART_FILTERED            = "filtered"
 )
 
 var ALLOWED_LABELS = []string{
@@ -67,11 +66,10 @@ var ALLOWED_LABELS = []string{
 	"airport_label",
 }
 
-var ALLOWED_UPLOADABLE_TYPE = []string{
-	"picture",
-	"video",
-	"profilePicture",
+var ALLOWED_UPLOADABLE_PART = []string{
+	"raw",
 	"thumbnail",
+	"filtered",
 }
 
 var ALLOWED_FILE_TYPES = map[string]struct{}{

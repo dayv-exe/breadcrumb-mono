@@ -2,7 +2,7 @@ package models
 
 type Uploadable struct {
 	Uri  string `json:"uri"`
-	Type string `json:"type"`
+	Part string `json:"part"`
 }
 
 type PresignedMedia struct {
@@ -11,7 +11,7 @@ type PresignedMedia struct {
 	StorageKey  string            `json:"storageKey"`
 	UploadUrl   string            `json:"uploadUrl"`
 	Fields      map[string]string `json:"fields"`
-	Type        string            `json:"type"`
+	Part        string            `json:"part"`
 }
 
 type PresignRequest struct {

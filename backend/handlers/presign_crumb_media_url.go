@@ -40,13 +40,13 @@ func HandlePresignMediaUrl(ctx context.Context, req events.APIGatewayV2HTTPReque
 	validFiles := make([]models.PresignedMedia, 0)
 
 	for _, file := range body.Files {
-		if !slices.Contains(constants.ALLOWED_UPLOADABLE_TYPE, file.Type) || file.Type == constants.UPLOADABLE_TYPE_PROFILE_PICTURE {
-			return models.InvalidRequestErrorResponse("Invalid media type!"), nil
+		if !slices.Contains(constants.ALLOWED_UPLOADABLE_PART, file.Part) {
+			return models.InvalidRequestErrorResponse("Invalid part!"), nil
 		}
 
 		// get the key
 		isThumbnail := false
-		if file.Type == constants.UPLOADABLE_TYPE_THUMBNAIL {
+		if file.Part == constants.UPLOADABLE_PART_THUMBNAIL {
 			isThumbnail = true
 		}
 
@@ -70,7 +70,7 @@ func HandlePresignMediaUrl(ctx context.Context, req events.APIGatewayV2HTTPReque
 			StorageKey:  key.Key,
 			UploadUrl:   presignedMediaUploads.URL,
 			Fields:      presignedMediaUploads.Values,
-			Type:        file.Type,
+			Part:        file.Part,
 		})
 	}
 

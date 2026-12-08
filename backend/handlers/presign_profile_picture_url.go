@@ -7,6 +7,7 @@ import (
 	"backend/utils"
 	"context"
 	"encoding/json"
+	"slices"
 
 	"github.com/aws/aws-lambda-go/events"
 	"github.com/aws/aws-sdk-go-v2/aws"
@@ -21,7 +22,7 @@ func HandlePresignProfilePictureUrl(ctx context.Context, req events.APIGatewayV2
 	}
 
 	if len(body.Files) != 2 {
-		return models.InvalidRequestErrorResponse("I need one full size image and one thumbnail for a profile picture!"), nil
+		return models.InvalidRequestErrorResponse("We need one full size image and one thumbnail for a profile picture!"), nil
 	}
 
 	s3Helper := helpers.NewS3Helper(ctx)
@@ -30,7 +31,14 @@ func HandlePresignProfilePictureUrl(ctx context.Context, req events.APIGatewayV2
 	seenThumbnail := false
 
 	for i, file := range body.Files {
-		isThumbnail := file.Type == constants.UPLOADABLE_TYPE_THUMBNAIL
+		if !slices.Contains(slices.DeleteFunc(constants.ALLOWED_UPLOADABLE_PART, func(e string) bool {
+			return e == constants.UPLOADABLE_PART_FILTERED
+		}), file.Part) {
+			// accept every part except filtered
+			return models.InvalidRequestErrorResponse("Cannot use filtered part for profile pictures!"), nil
+		}
+
+		isThumbnail := file.Part == constants.UPLOADABLE_PART_THUMBNAIL
 		if isThumbnail {
 			if seenThumbnail {
 				return models.InvalidRequestErrorResponse("Looks like you are trying to upload more than one thumbnail!"), nil
