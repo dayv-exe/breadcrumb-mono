@@ -1,6 +1,6 @@
 import { useMediaStore } from "@/utils/mediaStore"
 
-type UseUploadStoreState = {
+type UseUploadState = {
   activeCount: number
   pendingCount: number
   errorCount: number
@@ -9,7 +9,7 @@ type UseUploadStoreState = {
   success: boolean
 }
 
-export function useUploadStore(): UseUploadStoreState {
+export function useUpload(): UseUploadState {
   const queue = useMediaStore(s => s.media)
   const activeCount = queue.filter(i => i.uploadState.status === "uploading").length
   const pendingCount = queue.filter(i => i.uploadState.status === "pending").length

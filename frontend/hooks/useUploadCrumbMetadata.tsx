@@ -4,7 +4,7 @@ import { useLocationStore } from "@/utils/useLocationStore"
 import { useEffect, useState } from "react"
 import { useUploadCrumbMetadataApi } from "./queries/useCrumbsApi"
 import { useReverseGeocode } from "./useReverseGeocode"
-import { useUploadStore } from "./useUploadStore"
+import { useUpload } from "./useUpload"
 
 export interface iRecipient {
   id: string,
@@ -23,7 +23,7 @@ export function useUploadCrumbMetadata(): UploadCrumbMetadataState {
   const coordinates = useLocationStore(s => s.coordinates)
   const { address, setReverseGeocodeCoordinates } = useReverseGeocode()
   const nonCompId = useMediaStore(s => s.noncompositeCrumbId)
-  const { failed: uploadFailed, success: uploadsSuccessful } = useUploadStore()
+  const { failed: uploadFailed, success: uploadsSuccessful } = useUpload()
   const queue = useMediaStore(s => s.media)
 
   useEffect(() => {

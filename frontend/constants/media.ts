@@ -1,5 +1,15 @@
 
 export type MediaType = "photo" | "video" | "profilePhoto" | null;
+export type UploadablePart = "raw" | "filtered" | "thumbnail"
+export type UploadStatus = "pending" | "uploading" | "failed" | "complete"
+
+export type Uploadable = {
+  uri: string
+  part: UploadablePart
+  uploadStatus: UploadStatus
+  storageKey: string
+  error: Error
+}
 
 export type UploadState = {
   status: "pending" | "uploading" | "failed" | "complete"
