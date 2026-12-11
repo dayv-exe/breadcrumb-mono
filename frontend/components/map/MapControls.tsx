@@ -30,8 +30,8 @@ export default function MapControls({ containerStyle, backgroundStyle, onFocusPr
 
   const mode = useColorScheme()
 
-  const SIZE = 25
-  const ICON_SIZE = 52
+  const SIZE = 26
+  const ICON_SIZE = 55
   const ICON_HEIGHT = 40
   const ICON_WIDTH = 2.25
   const ICON_OPACITY = mode === "light" ? .925 : .975
