@@ -6,9 +6,9 @@ export type UploadStatus = "pending" | "uploading" | "failed" | "complete"
 export type Uploadable = {
   uri: string
   part: UploadablePart
-  uploadStatus: UploadStatus
+  status: UploadStatus
   storageKey: string
-  error: Error
+  error: Error | null
 }
 
 export type UploadState = {
