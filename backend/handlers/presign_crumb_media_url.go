@@ -55,7 +55,7 @@ func HandlePresignMediaUrl(ctx context.Context, req events.APIGatewayV2HTTPReque
 
 	res := models.PresignResponse{
 		ValidFile: models.PresignedMedia{
-			FileName:    body.File.Uri,
+			LocalUri:    body.File.Uri,
 			ContentType: key.ContentType,
 			StorageKey:  key.Key,
 			UploadUrl:   presignedMediaUploads.URL,

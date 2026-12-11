@@ -6,7 +6,7 @@ type Uploadable struct {
 }
 
 type PresignedMedia struct {
-	FileName    string            `json:"fileName"`
+	LocalUri    string            `json:"localUri"`
 	ContentType string            `json:"contentType"`
 	StorageKey  string            `json:"storageKey"`
 	UploadUrl   string            `json:"uploadUrl"`

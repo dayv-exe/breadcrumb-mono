@@ -54,7 +54,7 @@ func HandlePresignProfilePictureUrl(ctx context.Context, req events.APIGatewayV2
 	// create the file to send back to client
 	res := models.PresignResponse{
 		ValidFile: models.PresignedMedia{
-			FileName:    body.File.Uri,
+			LocalUri:    body.File.Uri,
 			ContentType: profilePicture.ContentType,
 			StorageKey:  profilePicture.Key,
 			UploadUrl:   presignedProfilePictureUpload.URL,
