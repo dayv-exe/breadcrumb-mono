@@ -27,55 +27,41 @@ func HandlePresignMediaUrl(ctx context.Context, req events.APIGatewayV2HTTPReque
 		return models.InvalidRequestErrorResponse("Invalid non-composite id!"), nil
 	}
 
-	if len(body.Files) == 0 {
-		return models.InvalidRequestErrorResponse("At least one file is required"), nil
-	}
-
-	if len(body.Files) > constants.MAX_UPLOAD_AMOUNT {
-		return models.InvalidRequestErrorResponse("Too many files to be uploaded at once!"), nil
-	}
-
 	s3Helper := helpers.NewS3Helper(ctx)
 
-	validFiles := make([]models.PresignedMedia, 0)
+	if !slices.Contains(constants.ALLOWED_UPLOADABLE_PART, body.File.Part) {
+		return models.InvalidRequestErrorResponse("Invalid part!"), nil
+	}
 
-	for _, file := range body.Files {
-		if !slices.Contains(constants.ALLOWED_UPLOADABLE_PART, file.Part) {
-			return models.InvalidRequestErrorResponse("Invalid part!"), nil
-		}
+	// get the key
+	isThumbnail := false
+	if body.File.Part == constants.UPLOADABLE_PART_THUMBNAIL {
+		isThumbnail = true
+	}
 
-		// get the key
-		isThumbnail := false
-		if file.Part == constants.UPLOADABLE_PART_THUMBNAIL {
-			isThumbnail = true
-		}
+	key, err := utils.GenerateMediaKey(userid, nonCompositeCrumbId, body.File.Uri, isThumbnail)
+	if err != nil {
+		return models.ServerSideErrorResponse("Failed to generate key for media. ERROR: %v", err), nil
+	}
 
-		key, err := utils.GenerateMediaKey(userid, nonCompositeCrumbId, file.Uri, isThumbnail)
-		if err != nil {
-			return models.ServerSideErrorResponse("Failed to generate key for media. ERROR: %v", err), nil
-		}
+	// sign the url
+	presignedMediaUploads, err := s3Helper.PresignUrl(
+		helpers.PresignUrlInput{Key: key.Key, ContentType: key.ContentType},
+		nil,
+	)
+	if err != nil {
+		return models.ServerSideErrorResponse("Failed to generate upload url for media. ERROR: %v", err), nil
+	}
 
-		// sign the url
-		presignedMediaUploads, err := s3Helper.PresignUrl(
-			helpers.PresignUrlInput{Key: key.Key, ContentType: key.ContentType},
-			nil,
-		)
-		if err != nil {
-			return models.ServerSideErrorResponse("Failed to generate upload url for media. ERROR: %v", err), nil
-		}
-
-		validFiles = append(validFiles, models.PresignedMedia{
-			FileName:    file.Uri,
+	res := models.PresignResponse{
+		ValidFile: models.PresignedMedia{
+			FileName:    body.File.Uri,
 			ContentType: key.ContentType,
 			StorageKey:  key.Key,
 			UploadUrl:   presignedMediaUploads.URL,
 			Fields:      presignedMediaUploads.Values,
-			Part:        file.Part,
-		})
-	}
-
-	res := models.PresignResponse{
-		ValidFiles: validFiles,
+			Part:        body.File.Part,
+		},
 	}
 
 	return models.SuccessfulGetRequestResponse(res, nil), nil

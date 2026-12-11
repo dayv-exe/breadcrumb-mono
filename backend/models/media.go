@@ -15,10 +15,10 @@ type PresignedMedia struct {
 }
 
 type PresignRequest struct {
-	CrumbNonCompositeId string       `json:"crumbNonCompositeId"`
-	Files               []Uploadable `json:"files"`
+	CrumbNonCompositeId string     `json:"crumbNonCompositeId"`
+	File                Uploadable `json:"file"`
 }
 
 type PresignResponse struct {
-	ValidFiles []PresignedMedia `json:"validFiles"`
+	ValidFile PresignedMedia `json:"validFile"`
 }
