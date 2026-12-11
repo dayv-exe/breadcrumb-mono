@@ -45,9 +45,18 @@ func HandlePresignMediaUrl(ctx context.Context, req events.APIGatewayV2HTTPReque
 	}
 
 	// sign the url
+	mediaType, err := utils.GetMediaType(body.File.Uri)
+	if err != nil {
+		return models.InvalidRequestErrorResponse(err.Error()), nil
+	}
+	maxSize := constants.MAX_PICTURE_UPLOAD_SIZE
+	if isThumbnail {
+		maxSize = constants.MAX_THUMBNAIL_UPLOAD_SIZE
+	} else if mediaType == utils.MediaTypeVideo {
+		maxSize = constants.MAX_VIDEO_UPLOAD_SIZE
+	}
 	presignedMediaUploads, err := s3Helper.PresignUrl(
-		helpers.PresignUrlInput{Key: key.Key, ContentType: key.ContentType},
-		nil,
+		helpers.PresignUrlInput{Key: key.Key, ContentType: key.ContentType}, maxSize,
 	)
 	if err != nil {
 		return models.ServerSideErrorResponse("Failed to generate upload url for media. ERROR: %v", err), nil

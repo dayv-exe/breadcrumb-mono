@@ -28,9 +28,9 @@ const (
 	EMAIL_CHANGE_DELAY                  = 21        // days
 	MAX_FRIENDS                         = 258       // friends
 	MAX_UPLOAD_AMOUNT                   = 2         // items
-	MAX_UPLOAD_SIZE                     = 50 * mib  // 50 MB
-	MAX_PROFILE_PICTURE_SIZE            = 200 * kib // 200 KB
-	MAX_PROFILE_PICTURE_THUMBNAIL_SIZE  = 20 * kib  // 20 KB
+	MAX_PICTURE_UPLOAD_SIZE             = 700 * kib // 700kb
+	MAX_VIDEO_UPLOAD_SIZE               = 50 * mib  // 50 MB
+	MAX_THUMBNAIL_UPLOAD_SIZE           = 100 * kib // 100 KB
 	MAP_ZOOM_SMALL                      = 10        // for geo hashing
 	MAP_ZOOM_MID                        = 7         // for geo hashing
 	MAP_ZOOM_BIG                        = 2         // for geo hashing

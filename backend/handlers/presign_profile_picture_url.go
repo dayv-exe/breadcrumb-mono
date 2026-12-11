@@ -10,7 +10,6 @@ import (
 	"slices"
 
 	"github.com/aws/aws-lambda-go/events"
-	"github.com/aws/aws-sdk-go-v2/aws"
 )
 
 func HandlePresignProfilePictureUrl(ctx context.Context, req events.APIGatewayV2HTTPRequest) (events.APIGatewayV2HTTPResponse, error) {
@@ -38,14 +37,20 @@ func HandlePresignProfilePictureUrl(ctx context.Context, req events.APIGatewayV2
 	}
 
 	// sign the url
-	maxSize := constants.MAX_PROFILE_PICTURE_SIZE
+	mediaType, err := utils.GetMediaType(body.File.Uri)
+	if err != nil {
+		return models.InvalidRequestErrorResponse(err.Error()), nil
+	} else if mediaType == utils.MediaTypeVideo {
+		return models.InvalidRequestErrorResponse("Cannot use a video as your profile PICTURE!"), nil
+	}
+	maxSize := constants.MAX_PICTURE_UPLOAD_SIZE
 	if isThumbnail {
-		maxSize = constants.MAX_PROFILE_PICTURE_THUMBNAIL_SIZE
+		maxSize = constants.MAX_THUMBNAIL_UPLOAD_SIZE
 	}
 
 	presignedProfilePictureUpload, err := s3Helper.PresignUrl(
 		helpers.PresignUrlInput{Key: profilePicture.Key, ContentType: profilePicture.ContentType},
-		aws.Int(maxSize),
+		maxSize,
 	)
 	if err != nil {
 		return models.ServerSideErrorResponse("Failed to generate upload url for profile picture", err), nil
