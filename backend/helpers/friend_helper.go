@@ -28,7 +28,7 @@ func (this *friendHelper) SendFriendReq(sender *models.User, recipientId string)
 
 func (this *friendHelper) CancelFriendRequest(senderId, recipientId string) error {
 	friendReqKey := models.FriendRequestKey(recipientId, senderId)
-	return DeleteItem(newHelper(this.Ctx, nil), &friendReqKey)
+	return DeleteItem(newHelper(this.Ctx, nil), &friendReqKey, nil)
 }
 
 func (this *friendHelper) EndFriend(user1id, user2id string) error {
@@ -59,7 +59,7 @@ func (this *friendHelper) AcceptFriendRequest(thisUser, otherUser *models.User) 
 
 func (this *friendHelper) RejectFriendRequest(senderId, recipientId string) error {
 	friendReqKey := models.FriendRequestKey(recipientId, senderId)
-	return DeleteItem(newHelper(this.Ctx, nil), &friendReqKey)
+	return DeleteItem(newHelper(this.Ctx, nil), &friendReqKey, nil)
 }
 
 func (this *friendHelper) usersAreFriends(senderId string, recipientId string) (bool, error) {

@@ -7,6 +7,7 @@ import (
 	"errors"
 	"strings"
 
+	"github.com/aws/aws-sdk-go-v2/feature/dynamodb/expression"
 	"github.com/aws/aws-sdk-go-v2/service/dynamodb/types"
 )
 
@@ -61,12 +62,27 @@ func (m *DraftMediaFlagHelper) DeleteDraftMedia(userid string, storageKeys []str
 	errs := make([]error, 0)
 	for _, sKey := range storageKeys {
 		key := models.GetMediaDraftFlagKey(userid, sKey)
-		if err := DeleteItem(helper, &key); err != nil {
+
+		cond, err := expression.NewBuilder().WithCondition(
+			expression.AttributeExists(
+				expression.Name("pk"),
+			),
+		).Build()
+
+		if err != nil {
 			errs = append(errs, err)
+			break
+		}
+
+		if err = DeleteItem(helper, &key, cond.Condition()); err != nil {
+			errs = append(errs, err)
+			break
 		}
 
 		if err := NewS3Helper(m.Ctx).DeleteObj(sKey); err != nil {
 			errs = append(errs, err)
+			// raise flag again
+			m.PutNewDraftMediaFlag(userid, sKey)
 		}
 	}
 

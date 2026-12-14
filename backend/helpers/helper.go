@@ -119,10 +119,14 @@ func UpdateItem(deps *helper, key *map[string]types.AttributeValue, expr express
 	return nil
 }
 
-func DeleteItem(deps *helper, key *map[string]types.AttributeValue) error {
+func DeleteItem(deps *helper, key *map[string]types.AttributeValue, conditionExpression *string) error {
 	input := &dynamodb.DeleteItemInput{
 		Key:       *key,
 		TableName: &deps.TableName,
+	}
+
+	if conditionExpression != nil {
+		input.ConditionExpression = conditionExpression
 	}
 
 	_, err := utils.GetDependencies().DbClient.DeleteItem(deps.Ctx, input)
