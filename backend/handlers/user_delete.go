@@ -40,7 +40,7 @@ func handleDeleteUser(ctx context.Context, req events.APIGatewayV2HTTPRequest) (
 
 	// delete user from cognito
 
-	err = helpers.NewCognitoHelper(ctx).DeleteFromCognito(userId, true)
+	err = helpers.NewCognitoHelper(ctx).DeleteUser()
 
 	if err != nil {
 		return models.ServerSideErrorResponse("Something went wrong while trying to delete your account, try again.", err), nil

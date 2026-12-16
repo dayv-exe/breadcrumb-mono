@@ -17,11 +17,16 @@ func handleAbortSignup(ctx context.Context, req events.APIGatewayV2HTTPRequest) 
 		return models.InvalidRequestErrorResponse(""), nil
 	}
 
-	err := helpers.NewCognitoHelper(ctx).DeleteFromCognito(userId, true)
-
+	// check that user doesnt exists in db
+	dbUser, err := helpers.NewUserHelper(ctx).FindById(userId)
 	if err != nil {
-		return models.ServerSideErrorResponse("An error occurred while trying to remove your account.", err), nil
+		return models.ServerSideErrorResponse("Failed to check if account is safe to delete!", err), nil
 	}
+	if dbUser != nil {
+		return models.ForbiddenErrorResponse("Cannot abort signup for an already signed up account!"), nil
+	}
+
+	err = helpers.NewCognitoHelper(ctx).SafeDeleteUnconfirmedAccount(userId)
 
 	return models.SuccessfulRequestResponse("successfully cancelled signup.", false), nil
 }

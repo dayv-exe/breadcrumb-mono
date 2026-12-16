@@ -53,7 +53,7 @@ func HandleRemoveUnfinishedSignupAccounts(ctx context.Context) error {
 
 			// delete user at this point (if they are not verified)
 			username := aws.ToString(user.Username)
-			uErr := cognitoHelper.DeleteFromCognito(username, false)
+			uErr := cognitoHelper.SafeDeleteUnconfirmedAccount(username)
 
 			if uErr != nil {
 				log.Printf("FAILED TO DELETE USER %s: %v", username, uErr)

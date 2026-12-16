@@ -3,9 +3,7 @@ package helpers
 import (
 	"backend/utils"
 	"context"
-	"errors"
 	"fmt"
-	"log"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/cognitoidentityprovider"
@@ -92,51 +90,30 @@ func (c *cognitoHelper) Signout(userId string) error {
 	return err
 }
 
-func (this *cognitoHelper) DeleteFromCognito(id string, ignoreConfirmationStatus bool) error {
-
-	// deletes unconfirmed users, except ignore confirmation status then it deletes any user
-
-	if !ignoreConfirmationStatus {
-		getUserInput := &cognitoidentityprovider.AdminGetUserInput{
-			UserPoolId: aws.String(utils.GetDependencies().UserPoolId),
-			Username:   aws.String(id),
-		}
-
-		getUserOutput, getUserErr := utils.GetDependencies().CognitoClient.AdminGetUser(this.Ctx, getUserInput)
-
-		// return error only if the error is not a user not found exception
-		if getUserErr != nil {
-			var notFoundErr *types.UserNotFoundException
-			if errors.As(getUserErr, &notFoundErr) {
-				return nil
-			}
-
-			return getUserErr
-		}
-
-		// end delete process without deleting user if the user is anything but unconfirmed
-		// only deletes unconfirmed user if the ignore confirmation flag is set to true
-		if getUserOutput.UserStatus != types.UserStatusTypeUnconfirmed {
-			log.Println("Failed to delete user because they have been confirmed and function is not ignoring confirmation status")
-			return nil
-		}
+func (c *cognitoHelper) SafeDeleteUnconfirmedAccount(userid string) error {
+	// check the users status in cognito
+	userInput := cognitoidentityprovider.AdminGetUserInput{
+		UserPoolId: &utils.GetDependencies().UserPoolId,
+		Username:   &userid,
 	}
-
-	input := &cognitoidentityprovider.AdminDeleteUserInput{
-		UserPoolId: aws.String(utils.GetDependencies().UserPoolId),
-		Username:   aws.String(id),
-	}
-
-	_, err := utils.GetDependencies().CognitoClient.AdminDeleteUser(this.Ctx, input)
-
+	cognitoUser, err := utils.GetDependencies().CognitoClient.AdminGetUser(c.Ctx, &userInput)
 	if err != nil {
-		var notFoundErr *types.UserNotFoundException
-		if errors.As(err, &notFoundErr) {
-			log.Println("Could not find user account to delete: " + id)
-			return nil // simulate successful deletion
-		}
-		return fmt.Errorf("error occurred while trying to delete a user %w", err)
+		return fmt.Errorf("Failed to check if account is safe to delete in cognito! ERROR: %v", err)
+	}
+	if cognitoUser != nil && cognitoUser.UserStatus != types.UserStatusTypeUnconfirmed {
+		return fmt.Errorf("Cannot safe delete a confirmed account!")
 	}
 
 	return nil
+}
+
+func (c *cognitoHelper) DeleteUser() error {
+	userid := utils.GetAuthenticatedUserid()
+	input := cognitoidentityprovider.AdminDeleteUserInput{
+		UserPoolId: &utils.GetDependencies().UserPoolId,
+		Username:   &userid,
+	}
+
+	_, err := utils.GetDependencies().CognitoClient.AdminDeleteUser(c.Ctx, &input)
+	return err
 }

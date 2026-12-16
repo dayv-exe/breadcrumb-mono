@@ -19,7 +19,7 @@ type createUserRequestBody struct {
 
 func abortSignup(ctx context.Context, response events.APIGatewayV2HTTPResponse, userId *string) (events.APIGatewayV2HTTPResponse, error) {
 	if userId != nil {
-		err := helpers.NewCognitoHelper(ctx).DeleteFromCognito(*userId, true)
+		err := helpers.NewCognitoHelper(ctx).SafeDeleteUnconfirmedAccount(*userId)
 		if err != nil {
 			return models.ServerSideErrorResponse("failed to delete user from cognito", err), nil
 		}
