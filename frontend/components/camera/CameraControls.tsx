@@ -1,5 +1,5 @@
 import { Colors } from "@/constants/Colors";
-import { useMediaStore } from "@/utils/mediaStore";
+import { usePreviewStore } from "@/utils/previewStore";
 import { SwitchCameraIcon, ZapIcon, ZapOffIcon } from "lucide-react-native";
 import { StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { SharedValue } from "react-native-reanimated";
@@ -27,9 +27,9 @@ export default function CameraControls({ useFlash, setUseFlash, flipCamera, reco
     setUseFlash(useFlash === "on" ? "off" : "on")
   }
 
-  const { isRecording, media } = useMediaStore(useShallow(s => ({
+  const { isRecording, previews } = usePreviewStore(useShallow(s => ({
     isRecording: s.isRecording,
-    media: s.media,
+    previews: s.previews,
   })))
   const size = 25
   const previewSize = 20
@@ -57,7 +57,7 @@ export default function CameraControls({ useFlash, setUseFlash, flipCamera, reco
     <View style={[styles.cameraControls, {
       bottom: screenHeight / 10,
     }]}>
-      {media.length > 0 && <CustomButton
+      {previews.length > 0 && <CustomButton
         handleClick={showPreview}
         freed
         type="less-prominent"

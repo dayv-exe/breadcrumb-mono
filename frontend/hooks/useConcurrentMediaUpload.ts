@@ -1,5 +1,5 @@
 import { LocalMedia } from '@/constants/media';
-import { useMediaStore } from '@/utils/mediaStore';
+import { usePreviewStore } from '@/utils/previewStore';
 import { useRef } from 'react';
 import { useUploadMedia } from './useUploadMedia';
 
@@ -17,7 +17,7 @@ export function useConcurrentMediaUpload({
   baseRetryDelayMs = 1000,
   maxRetryDelayMs = 10000,
 }: UseConcurrentUploadOptions) {
-  const nonCompId = useMediaStore((s) => s.noncompositeCrumbId);
+  const nonCompId = usePreviewStore((s) => s.noncompositeCrumbId);
   const { upload } = useUploadMedia({
     baseDelayMs: baseRetryDelayMs,
     maxDelayMs: maxRetryDelayMs,
@@ -28,7 +28,7 @@ export function useConcurrentMediaUpload({
     const active = activeRef.current;
 
     // forget items that have been removed
-    const liveIds = new Set(useMediaStore.getState().media.map((i) => i.id));
+    const liveIds = new Set(usePreviewStore.getState().media.map((i) => i.id));
     for (const id of active) {
       if (!liveIds.has(id)) active.delete(id);
     }
@@ -42,7 +42,7 @@ export function useConcurrentMediaUpload({
 
       const pump = () => {
         while (active.size < concurrency) {
-          const item = useMediaStore.getState().next();
+          const item = usePreviewStore.getState().next();
           if (!item) break;
           void start(item);
         }

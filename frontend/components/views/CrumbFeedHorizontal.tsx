@@ -52,17 +52,17 @@ export default function CrumbFeedHorizontal({ feed, feedError, feedIsPending, on
 
         <CustomButton
           freed
-          type="theme-faded"
+          type="prominent"
           customStyle={{
             width: "auto",
             height: 52,
             paddingHorizontal: 15,
-            opacity: (feed?.size ?? 0) > 0 ? .7 : 1
+            opacity: (feed?.size ?? 0) > 0 ? 1 : 1
           }}
         >
-          <UserPlus2Icon stroke={textCol} strokeWidth={2.5} size={20} />
+          <UserPlus2Icon stroke={"white"} strokeWidth={2.5} size={20} />
           <Spacer size="tiny" />
-          <CustomLabel fontSize={14} adaptToTheme bold labelText="add friends" />
+          <CustomLabel fontSize={14} bold labelText="add friends" />
         </CustomButton>
       </ScrollView>
       <CustomButton

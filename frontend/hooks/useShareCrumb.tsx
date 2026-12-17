@@ -1,8 +1,8 @@
 import CrumbsUploadingIndicator from "@/components/crumbs/CrumbsUploadingIndicator"
 import { useModal } from "@/components/modals/ModalContext"
-import { useMediaStore } from "@/utils/mediaStore"
-import { useCallback, useEffect, useRef, useState } from "react"
-import { useConcurrentMediaUpload } from "./useConcurrentMediaUpload"
+import { useUploadStore } from "@/utils/uploadStore"
+import { useEffect, useRef, useState } from "react"
+import useMedia from "./useMedia"
 import { iRecipient, useUploadCrumbMetadata } from "./useUploadCrumbMetadata"
 
 interface ShareCrumbOptions {
@@ -19,25 +19,18 @@ interface ShareCrumbState {
 }
 
 function ShareProgress() {
-  const totalCount = useMediaStore(s => s.media.length)
-  const uploadedCount = useMediaStore(
-    s => s.media.filter(m => m.uploadState.status === "complete").length
+  const totalCount = useUploadStore(s => s.queue.size)
+  const uploadedCount = useUploadStore(
+    s => s.queue.values().filter(u => u.status === "complete").toArray().length
   )
   return <CrumbsUploadingIndicator totalCount={totalCount} uploadedCount={uploadedCount} />
 }
 
 export function useShareCrumb({ onError, onSuccess }: ShareCrumbOptions): ShareCrumbState {
-  const media = useMediaStore(s => s.media)
-  const clearMedia = useMediaStore(s => s.clear)
-  const mediaUploadComplete = media.every(m => m.uploadState.status === "complete")
-  const mediaUploadFailed = media.some(m => m.uploadState.status === "failed")
-
-  const { begin: restartConcurrentUpload } = useConcurrentMediaUpload({
-    baseRetryDelayMs: 1000,
-    maxRetryDelayMs: 5000,
-    maxRetries: 2,
-    concurrency: 3,
-  })
+  const queue = useUploadStore(q => q.queue)
+  const { clear: clearMedia, retryAllFailedUploads } = useMedia()
+  const mediaUploadComplete = queue.values().every(m => m.status === "complete")
+  const mediaUploadFailed = queue.values().some(m => m.status === "failed")
 
   const {
     upload: uploadCrumbMetadata,
@@ -46,71 +39,59 @@ export function useShareCrumb({ onError, onSuccess }: ShareCrumbOptions): ShareC
     setRecipients,
   } = useUploadCrumbMetadata()
 
-  const { hideModal, showModal } = useModal()
-
-  const [isPending, setIsPending] = useState(false)
-  const [waitingForMedia, setWaitingForMedia] = useState(false)
-
   const sharingRef = useRef(false)
-  const metadataStartedRef = useRef(false)
-  const awaitingRetryRef = useRef(false)
-
-  const latest = useRef({ onError, onSuccess, uploadCrumbMetadata, hideModal, clearMedia })
-  useEffect(() => {
-    latest.current = { onError, onSuccess, uploadCrumbMetadata, hideModal, clearMedia }
-  })
-
-  const reset = useCallback(() => {
-    sharingRef.current = false
-    metadataStartedRef.current = false
-    awaitingRetryRef.current = false
-    setWaitingForMedia(false)
-    setIsPending(false)
-    latest.current.hideModal()
-  }, [])
-
-  const finishWithError = useCallback((err: unknown) => {
-    reset()
-    latest.current.onError(err)
-  }, [reset])
-
-  const finishWithSuccess = useCallback(() => {
-    reset()
-    latest.current.clearMedia()
-    latest.current.onSuccess()
-  }, [reset])
+  const { hideModal, showModal } = useModal()
+  const [isPending, setIsPending] = useState(false)
 
   useEffect(() => {
-    if (!waitingForMedia || metadataStartedRef.current) return
-
-    if (mediaUploadFailed) {
-      if (awaitingRetryRef.current) return // restart hasn't reset the failed items yet
-      finishWithError("Something went wrong, try again.")
-      return
+    const sharingComplete = () => {
+      sharingRef.current = false
+      hideModal()
+      setIsPending(false)
+      clearMedia()
+      onSuccess()
     }
 
-    // Failed items have been picked up again; any later failure is real
-    awaitingRetryRef.current = false
+    const sharingFailed = (err: unknown) => {
+      sharingRef.current = false
+      hideModal()
+      setIsPending(false)
+      onError(err)
+    }
+    const observePatiently = async () => {
+      if (!sharingRef.current) return
+      if (mediaUploadComplete) {
+        // after all media has been uploaded, upload the metadata
+        try {
+          await uploadCrumbMetadata()
+        } catch (err) {
+          // if failed to upload meta data
+          sharingFailed(err)
+          return
+        }
+        // done finish close
+        sharingComplete()
+      } else if (mediaUploadFailed) {
+        // failed to upload media
+        sharingFailed("Upload failed!")
+      }
+    }
 
-    if (!mediaUploadComplete) return
-
-    metadataStartedRef.current = true
-    setWaitingForMedia(false)
-    latest.current.uploadCrumbMetadata().then(finishWithSuccess, finishWithError)
-  }, [waitingForMedia, mediaUploadComplete, mediaUploadFailed, finishWithError, finishWithSuccess])
+    observePatiently()
+  }, [sharingRef, mediaUploadComplete, uploadCrumbMetadata, mediaUploadFailed, showModal, hideModal, onSuccess, onError, clearMedia])
 
   const share = () => {
-    if (sharingRef.current) return
-    sharingRef.current = true
-
+    console.log(useUploadStore.getState().queue)
     if (mediaUploadFailed) {
-      awaitingRetryRef.current = true
-      restartConcurrentUpload()
+      retryAllFailedUploads()
     }
-
+    sharingRef.current = true
     setIsPending(true)
-    setWaitingForMedia(true)
-    showModal({ content: <ShareProgress /> })
+    showModal({
+      content: (
+        <ShareProgress />
+      )
+    })
   }
 
   return {

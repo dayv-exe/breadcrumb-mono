@@ -1,5 +1,5 @@
 import { Colors } from "@/constants/Colors";
-import { useMediaStore } from "@/utils/mediaStore";
+import { usePreviewStore } from "@/utils/previewStore";
 import { Text, TouchableOpacity } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -14,13 +14,13 @@ const BG = Colors.light.darkenVibrant
 
 export default function ShareCrumbButton({ recipientNames, onShare, disabled }: props) {
   const insets = useSafeAreaInsets()
-  const media = useMediaStore(s => s.media)
+  const previews = usePreviewStore(s => s.previews)
 
-  const usePlural = media.length > 1
+  const usePlural = previews.length > 1
 
   return (
     <TouchableOpacity
-    disabled={disabled}
+      disabled={disabled}
       style={{
         marginHorizontal: insets.bottom,
         flexDirection: "row",

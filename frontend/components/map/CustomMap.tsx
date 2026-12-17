@@ -629,10 +629,10 @@ export default function CustomMap({
               filter={["has", "point_count"]}
               style={{
                 iconImage: ["slice", ["get", "latestPicture"], 6],
-                iconSize: .285,
+                iconSize: .23,
                 iconAllowOverlap: true,
                 iconAnchor: 'center',
-                iconOffset: [-12, -25],
+                iconOffset: [-15, -30],
                 iconIgnorePlacement: true,
               }}
             />

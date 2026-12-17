@@ -1,5 +1,5 @@
 import { SelectedLocation } from "@/api/models/locationTypes";
-import { DEFAULT_ZOOM_LEVEL, ShowToast } from "@/constants/appConstants";
+import { DEFAULT_CLOSE_ZOOM_LEVEL, DEFAULT_ZOOM_LEVEL, ShowToast } from "@/constants/appConstants";
 import { convertCoordinatesToNumberTuple, convertNumberTupleToCoordinates, getMapCamPosition, MapCamPosition } from "@/constants/mapFunctions";
 import { getDistanceBetween } from "@/utils/distance";
 import { Coordinates, useLocationStore } from "@/utils/useLocationStore";
@@ -127,7 +127,8 @@ export const useMap = (
     if (distanceBetweenUserCoordAndCameraCoords > 15 && (curZoom ?? 0) > DEFAULT_ZOOM_LEVEL) {
       zoomLvl = undefined
       pitch = undefined
-    }
+    } else if (distanceBetweenUserCoordAndCameraCoords <= 15 && curZoom === DEFAULT_ZOOM_LEVEL) zoomLvl = DEFAULT_CLOSE_ZOOM_LEVEL
+    else if (distanceBetweenUserCoordAndCameraCoords <= 15 && curZoom === DEFAULT_CLOSE_ZOOM_LEVEL) zoomLvl = DEFAULT_ZOOM_LEVEL
 
     setCameraFn({
       centerCoordinate: [coords.longitude, coords.latitude],

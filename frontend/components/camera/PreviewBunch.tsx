@@ -1,4 +1,5 @@
-import { useMediaStore } from "@/utils/mediaStore";
+import { getMediaType } from "@/utils/mediaTypeChecker";
+import { usePreviewStore } from "@/utils/previewStore";
 import { StyleProp, StyleSheet, View, ViewStyle } from "react-native";
 import Reanimated from "react-native-reanimated";
 import { useShallow } from "zustand/shallow";
@@ -12,9 +13,9 @@ interface props {
 export default function PreviewBunch({ style, size }: props) {
   const SIZE = size ?? 1080 * 0.05
   const { mediaPreview, isRecording } =
-    useMediaStore(
+    usePreviewStore(
       useShallow((s) => ({
-        mediaPreview: s.media,
+        mediaPreview: s.previews,
         isRecording: s.isRecording,
       }))
     );
@@ -35,7 +36,7 @@ export default function PreviewBunch({ style, size }: props) {
                   key={index}
                   media={media}
                   index={index}
-                  src={media.type === "video" && media.thumbnail ? media.thumbnail : media.raw}
+                  src={getMediaType(media.raw) === "video" && media.thumbnail ? media.thumbnail : media.raw}
                   size={SIZE}
                   animateIn={index === mediaPreview.length - 1}
                 />

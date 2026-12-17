@@ -1,7 +1,7 @@
 import { Colors } from "@/constants/Colors";
 import { useColorScheme } from "@/hooks/useColorScheme.web";
 import { useThemeColor } from "@/hooks/useThemeColor";
-import { useMediaStore } from "@/utils/mediaStore";
+import { usePreviewStore } from "@/utils/previewStore";
 import { useRouter } from "expo-router";
 import { LocateIcon, PlusIcon, SatelliteIcon } from "lucide-react-native";
 import { StyleProp, StyleSheet, View, ViewStyle } from "react-native";
@@ -26,12 +26,12 @@ export default function MapControls({ containerStyle, backgroundStyle, onFocusPr
   const textCol = useThemeColor({}, "text")
   const fadedBgCol = useThemeColor({}, "fadedBackground")
   const nav = useRouter()
-  const mediaPreviews = useMediaStore(s => s.media)
+  const previews = usePreviewStore(s => s.previews)
 
   const mode = useColorScheme()
 
-  const SIZE = 26
-  const ICON_SIZE = 55
+  const SIZE = 25
+  const ICON_SIZE = 53
   const ICON_HEIGHT = 40
   const ICON_WIDTH = 2.25
   const ICON_OPACITY = mode === "light" ? .925 : .975
@@ -118,7 +118,7 @@ export default function MapControls({ containerStyle, backgroundStyle, onFocusPr
         }}
       >
         <PlusIcon size={27} stroke={"#fff"} strokeWidth={2.75} />
-        {mediaPreviews.length > 0 && <View
+        {previews.length > 0 && <View
           style={{
             position: "absolute",
             width: 10,

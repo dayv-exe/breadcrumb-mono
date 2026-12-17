@@ -146,7 +146,7 @@ const styles = StyleSheet.create({
     paddingTop: 25,
   },
   feed: {
-    paddingTop: 20,
+    paddingTop: 23,
     paddingLeft: 15,
     paddingRight: 28,
     width: "100%",

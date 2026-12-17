@@ -1,13 +1,12 @@
 import { Media } from "@/api/models/media";
 import { LocalMedia } from "@/constants/media";
 import { Colors } from "@/constants/theme";
-import { useMediaStore } from "@/utils/mediaStore";
 // import { Image } from "expo-image";
-import { deleteDraftMedia } from "@/api/deleteDraftMedia";
+import useMedia from "@/hooks/useMedia";
+import { getMediaType } from "@/utils/mediaTypeChecker";
 import { BlendIcon, Trash2Icon } from "lucide-react-native";
 import { ComponentRef, useRef, useState } from "react";
 import { Image, StyleProp, StyleSheet, TextInput, TouchableOpacity, useWindowDimensions, View, ViewStyle } from "react-native";
-import { useShallow } from "zustand/shallow";
 import CustomButton from "../buttons/CustomButton";
 import Skeleton from "../skeletons/Skeleton";
 
@@ -41,30 +40,25 @@ export default function CrumbView(props: props) {
   const captionInputRef = useRef<ComponentRef<typeof TextInput>>(null)
 
   const {
-    removeCrumb,
-    updateCaption,
+    remove,
+    updateMediaCaption,
     toggleFilter,
-  } = useMediaStore(useShallow(s => ({
-    updateCaption: s.updateMediaCaption,
-    removeCrumb: s.remove,
-    toggleFilter: s.toggleFilter,
-  })))
+  } = useMedia()
 
   const handleRemoveCrumb = () => {
     if (props.type === "readonly") return
     const LocalMedia = props.LocalMedia
-    deleteDraftMedia([LocalMedia])
-    removeCrumb(LocalMedia.id)
+    remove(LocalMedia.id)
   }
 
   const getImageUri = () => {
     if (props.type === "preview") {
       const LocalMedia = props.LocalMedia
-      return LocalMedia.type === "video" ? LocalMedia.thumbnail : LocalMedia.filterEnabled ? LocalMedia.filtered : LocalMedia.raw
+      return getMediaType(LocalMedia.raw) === "video" ? LocalMedia.thumbnail : LocalMedia.filterEnabled ? LocalMedia.filtered : LocalMedia.raw
     }
 
     const media = props.media
-    return media.type === "video" ? media.thumbnail : media.url
+    return getMediaType(media.url) === "video" ? media.thumbnail : media.url
   }
 
   return (
@@ -137,6 +131,7 @@ export default function CrumbView(props: props) {
             backgroundColor: "rgba(0, 0, 0, .175)"
           }}
           freed
+          debounceTime={0}
           handleClick={() => toggleFilter(props.LocalMedia.id)}
         >
           <BlendIcon stroke="white" strokeWidth={2.5} size={20} />
@@ -169,7 +164,7 @@ export default function CrumbView(props: props) {
           onEndEditing={() => {
             if (props.type === "readonly") return
             const LocalMedia = props.LocalMedia
-            updateCaption(LocalMedia.id, caption ?? "")
+            updateMediaCaption(LocalMedia.id, caption ?? "")
           }}
           placeholder={props.type === "preview" ? "Add caption..." : undefined}
           placeholderTextColor={Colors.light.text + "55"}

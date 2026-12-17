@@ -1,7 +1,7 @@
 import CustomButton from "@/components/buttons/CustomButton";
 import CameraView from "@/components/camera/CameraView";
 import CustomLabel from "@/components/CustomLabel";
-import { useMediaStore } from "@/utils/mediaStore";
+import { usePreviewStore } from "@/utils/previewStore";
 import { useRouter } from "expo-router";
 import { ChevronLeftIcon } from "lucide-react-native";
 import { StyleSheet, View } from "react-native";
@@ -9,7 +9,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useShallow } from "zustand/shallow";
 
 export default function CameraPage() {
-  const { isRecording } = useMediaStore(useShallow(s => ({
+  const { isRecording } = usePreviewStore(useShallow(s => ({
     isRecording: s.isRecording,
   })))
   const insets = useSafeAreaInsets()

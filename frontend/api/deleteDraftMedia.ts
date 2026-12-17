@@ -1,12 +1,7 @@
 import axiosInstance from "@/constants/axios";
-import { LocalMedia } from "@/constants/media";
 
-export async function deleteDraftMedia(LocalMedias: LocalMedia[]) {
-  const storageKeys: string[] = []
-  LocalMedias.forEach(file => {
-    if (file.uploadState.rawStorageKey) storageKeys.push(file.uploadState.rawStorageKey)
-    if (file.uploadState.thumbnailStorageKey) storageKeys.push(file.uploadState.thumbnailStorageKey)
-  })
+export async function deleteDraftMedia(storageKeys: string[]) {
+  storageKeys = storageKeys.filter(k => k.trim() === "")
   if (storageKeys.length === 0) {
     return ""
   }

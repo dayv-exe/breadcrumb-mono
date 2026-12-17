@@ -1,5 +1,5 @@
 import { useDatabaseListener } from "@/hooks/queries/useLocalDatabase";
-import { useAutoUploadWorker } from "@/hooks/useAutoUploadWorker";
+import { usePreemptiveUploadWorker } from "@/hooks/usePreemptiveUploadWorker";
 import { useUnlockCrumb } from "@/hooks/useUnlockCrumb";
 import { Stack } from "expo-router";
 
@@ -16,7 +16,7 @@ function UnlockCrumb() {
 }
 
 export default function MainScreen() {
-  useAutoUploadWorker({ concurrency: 2, enabled: true })
+  usePreemptiveUploadWorker({ concurrency: 3, enabled: true })
 
   return (
     <>

@@ -23,7 +23,7 @@ export default function CrumbsUploadingIndicator({ title, uploadedCount, totalCo
       <Spacer size="medium" />
       <PieLoader percentage={pct} size={50} />
       <Spacer size="tiny" />
-      <CustomLabel adaptToTheme fade fontSize={13} labelText={`item ${uploadedCount} / ${totalCount}`} />
+      {/* <CustomLabel adaptToTheme fade fontSize={13} labelText={`item ${uploadedCount} / ${totalCount}`} /> */}
       <Spacer size="small" />
     </View>
   )

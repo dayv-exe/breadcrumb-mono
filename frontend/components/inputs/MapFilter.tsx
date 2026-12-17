@@ -8,7 +8,7 @@ import CustomLabel from "../CustomLabel";
 const OPACITY = 0
 const ELEVATION = 0
 const FONT_WEIGHT = "600"
-const FONT_OPACITY = .8
+const FONT_OPACITY = .775
 const FONT_SIZE = 12
 
 interface props {
@@ -110,7 +110,7 @@ export default function MapFilter({ forceDark }: props) {
                 style={{
                   width: 13,
                   height: 13,
-                  opacity: .7,
+                  opacity: .8,
                   marginRight: 7,
                 }}
               />}

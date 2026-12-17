@@ -1,10 +1,11 @@
-import { PresignedFile, PresignedMedia } from "@/api/getPresignedUrl";
-import { LocalMedia } from "@/constants/media";
+import { PresignedMedia } from "@/api/getPresignedUrl";
+import { MAX_PHOTO_UPLOAD_SIZE, MAX_THUMBNAIL_UPLOAD_SIZE } from "@/constants/appConstants";
+import { LocalMedia, Uploadable } from "@/constants/media";
 import { useGetPresignedUrl } from "@/hooks/queries/useGetPresignedUrl";
-import { compressImage } from "@/utils/imageCompression";
-import { useMediaStore } from "@/utils/mediaStore";
+import { compressImage, sizeOfFile } from "@/utils/imageCompression";
+import { getMediaType } from "@/utils/mediaTypeChecker";
 import { File } from "expo-file-system";
-import { useShallow } from "zustand/shallow";
+import useMedia from "./useMedia";
 
 export function deleteUploadedFilesLocally(processedMedia: LocalMedia[]) {
   for (const med of processedMedia) {
@@ -52,13 +53,8 @@ export function useUploadMedia({
   maxDelayMs = 15_000,
 }: Options = {}) {
   const { mutateAsync: getPresignedUrl } = useGetPresignedUrl();
-  const updateUploadState = useMediaStore((s) => s.updateUploadState);
-  const { uploadedParts, addUpload } = useMediaStore(useShallow(s => ({
-    uploadedParts: s.uploadedFiles,
-    addUpload: s.addUploadedFile,
-  })))
-
-  const uploadFile = async (file: PresignedFile) => {
+  const { updateStatus } = useMedia()
+  const uploadFile = async (file: PresignedMedia) => {
     const formData = new FormData();
 
     // Append all policy fields first
@@ -66,7 +62,7 @@ export function useUploadMedia({
       formData.append(key, value);
     }
 
-    const localFile = new File(file.fileName);
+    const localFile = new File(file.localUri);
     formData.append("file", localFile, file.storageKey);
 
     const response = await fetch(file.uploadUrl, {
@@ -89,79 +85,60 @@ export function useUploadMedia({
     Math.min(maxDelayMs, baseDelayMs * 2 ** attempt) + Math.random() * 250;
 
   const upload = async (
-    media: LocalMedia,
-    nonCompositeId?: string
+    media: Uploadable,
+    nonCompositeId?: string,
+    isProfilePicture?: boolean
   ): Promise<PresignedMedia> => {
     let lastError: unknown;
 
-    for (let attempt = 0; attempt <= maxRetries; attempt++) {
-      updateUploadState(media.id, { status: "uploading", error: null });
+    let maxSize = MAX_PHOTO_UPLOAD_SIZE
+    if (media.part === "thumbnail") {
+      maxSize = MAX_THUMBNAIL_UPLOAD_SIZE
+    }
 
-      let compressedMedia: LocalMedia
-      if (media.type === "photo") {
-        compressedMedia = { ...media, raw: await compressImage(media.raw) }
+    for (let attempt = 0; attempt <= maxRetries; attempt++) {
+      let compressedMedia: Uploadable
+      if (getMediaType(media.uri) === "photo") {
+        compressedMedia = { ...media, uri: await compressImage(media.uri, maxSize) }
       } else {
         compressedMedia = media
       }
 
+      console.log("compressed media size: ", await sizeOfFile(compressedMedia.uri))
+
       const presignedUrlResponse = await getPresignedUrl({
-        files: [compressedMedia],
+        file: compressedMedia,
         crumbNonCompositeId: nonCompositeId ?? "",
+        isProfilePicture: isProfilePicture ?? false,
       });
 
-      const validFiles = presignedUrlResponse.validFiles;
-      if (!validFiles.length) {
-        const err = new Error("No valid files to upload!");
-        updateUploadState(media.id, { status: "failed", error: err });
-        throw err;
-      }
-
-      const validFile = validFiles[0];
-
-      const hasThumbnail = validFile.thumbnail && media.thumbnail
-      const thumbnailStorageKey = validFile.thumbnail?.storageKey ?? ""
-
-      // const hasFiltered = validFile.filtered && media.filtered
-      // const filteredStorageKey = validFile.filtered?.storageKey ?? ""
+      const validFile = presignedUrlResponse.validFile;
 
       try {
-        if (!uploadedParts.has(media.raw)) {
-          await uploadFile(validFile.raw);
-          addUpload(media.raw);
-        }
-
-        if (hasThumbnail) {
-          if (!uploadedParts.has(media.thumbnail!)) {
-            await uploadFile(validFile.thumbnail!);
-            addUpload(media.thumbnail!);
-          }
-        }
-
-        // if (hasFiltered) {
-        //   if (!uploadedParts.has(media.filtered!)) {
-        //     await uploadFile(validFile.filtered!);
-        //     addUpload(media.filtered!);
-        //   }
-        // }
-
-        updateUploadState(media.id, {
-          status: "complete",
-          error: null,
-          thumbnailStorageKey: thumbnailStorageKey,
-          rawStorageKey: validFile.raw.storageKey,
-          // filteredStorageKey: filteredStorageKey,
-        });
+        console.log(`now uploading ${media.id}${media.part}`)
+        await uploadFile(validFile);
+        updateStatus(
+          media.id,
+          media.part,
+          "complete",
+          null,
+          validFile.storageKey,
+        )
+        console.log(`uploaded ${media.id}${media.part}`)
 
         return validFile;
       } catch (error) {
+        console.log(`failed to upload ${media.id}${media.part}`)
         lastError = error;
 
         const canRetry = attempt < maxRetries && isRetryable(error);
         if (!canRetry) {
-          updateUploadState(media.id, {
-            status: "failed",
-            error: error instanceof Error ? error : new Error(String(error)),
-          });
+          updateStatus(
+            media.id,
+            media.part,
+            "failed",
+            error instanceof Error ? error : new Error(String(error)),
+          )
           throw error;
         }
 

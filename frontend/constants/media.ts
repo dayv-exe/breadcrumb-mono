@@ -1,9 +1,10 @@
+import { v4 as uuid } from "uuid";
 
-export type MediaType = "photo" | "video" | "profilePhoto" | null;
 export type UploadablePart = "raw" | "filtered" | "thumbnail"
 export type UploadStatus = "pending" | "uploading" | "failed" | "complete"
 
 export type Uploadable = {
+  id: string
   uri: string
   part: UploadablePart
   status: UploadStatus
@@ -11,33 +12,26 @@ export type Uploadable = {
   error: Error | null
 }
 
-export type UploadState = {
-  status: "pending" | "uploading" | "failed" | "complete"
-  error: Error | null
-  rawStorageKey?: string
-  filteredStorageKey?: string
-  thumbnailStorageKey?: string
-}
-
-export function defaultLocalMediaUploadState(): UploadState {
+export const createLocalMedia = (rawUri: string, options?: { width?: number, height?: number, filteredUri?: string, thumbnailUri?: string }): LocalMedia => {
   return {
-    error: null,
-    status: "pending",
-  }
-}
-
-export const createLocalMedia = (id: string, rawUri: string, type: MediaType, options?: { width?: number, height?: number, filteredUri?: string, thumbnailUri?: string }): LocalMedia => {
-  return {
-    id: id,
+    id: uuid(),
     filtered: options?.filteredUri,
     thumbnail: options?.thumbnailUri,
     raw: rawUri,
-    resizeMode: "cover",
-    type: type,
+    filterEnabled: false,
     width: options?.width,
     height: options?.height,
-    uploadState: defaultLocalMediaUploadState(),
-    filterEnabled: false,
+  }
+}
+
+export const createUploadable = (localMediaId: string, part: UploadablePart, uri: string): Uploadable => {
+  return {
+    id: localMediaId,
+    error: null,
+    part: part,
+    status: "pending",
+    storageKey: "",
+    uri: uri
   }
 }
 
@@ -46,15 +40,8 @@ export type LocalMedia = {
   raw: string
   filtered?: string
   thumbnail?: string
-  uploadState: UploadState
-  type: MediaType;
-  duration?: number;
-  width?: number;
-  height?: number;
-  fileName?: string;
-  fileSize?: number;
-  resizeMode: "cover" | "contain";
   caption?: string
-  isPlaceholder?: boolean
   filterEnabled: boolean
+  width?: number
+  height?: number
 };

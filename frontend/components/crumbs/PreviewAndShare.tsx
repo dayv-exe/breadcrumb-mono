@@ -1,13 +1,12 @@
-import { deleteDraftMedia } from "@/api/deleteDraftMedia";
 import { extractBackendMsg } from "@/api/models/apiResponse";
 import { MAX_PREVIEW_MEDIA, ShowToast } from "@/constants/appConstants";
+import useMedia from "@/hooks/useMedia";
 import { useShareCrumb } from "@/hooks/useShareCrumb";
-import { useMediaStore } from "@/utils/mediaStore";
+import { usePreviewStore } from "@/utils/previewStore";
 import { ChevronDownIcon, MapPinIcon, PlusIcon, Trash2Icon } from "lucide-react-native";
 import { useEffect, useRef } from "react";
 import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useShallow } from "zustand/shallow";
 import CustomLabel from "../CustomLabel";
 import Spacer from "../Spacer";
 import CustomButton from "../buttons/CustomButton";
@@ -21,14 +20,12 @@ interface props {
 }
 
 export default function PreviewAndShare({ closeSheet }: props) {
-  const { mediaPreview, discardAllMedia } = useMediaStore(useShallow(s => ({
-    mediaPreview: s.media,
-    discardAllMedia: s.clear,
-  })))
+  const { clear: clearPreview } = useMedia()
+  const previews = usePreviewStore(s => s.previews)
   const insets = useSafeAreaInsets()
 
   const { hideModal, showModal } = useModal()
-  const isPlural = mediaPreview.length > 1
+  const isPlural = previews.length > 1
 
   const {
     isPending,
@@ -52,13 +49,12 @@ export default function PreviewAndShare({ closeSheet }: props) {
     }
   })
   function handleDiscardAllMedia() {
-    deleteDraftMedia(mediaPreview)
-    discardAllMedia()
+    clearPreview()
   }
 
   useEffect(() => {
-    if (mediaPreview.length < 1) closeSheet()
-  }, [mediaPreview])
+    if (previews.length < 1) closeSheet()
+  }, [previews])
 
   const scrollRef = useRef<ScrollView>(null)
   const layouts = useRef<Record<string, { x: number; width: number }>>({})
@@ -116,7 +112,7 @@ export default function PreviewAndShare({ closeSheet }: props) {
               color: "red",
               fontWeight: "800"
             }}
-          > ({mediaPreview.length})</Text>
+          > ({previews.length})</Text>
         </CustomButton>}
       </View>
       <Spacer />
@@ -138,7 +134,7 @@ export default function PreviewAndShare({ closeSheet }: props) {
           }}
         >
           {
-            mediaPreview.map(media => {
+            previews.map(media => {
               return (
                 <CrumbView
                   type="preview"
@@ -153,7 +149,7 @@ export default function PreviewAndShare({ closeSheet }: props) {
             })
           }
           <Spacer />
-          {mediaPreview.length < MAX_PREVIEW_MEDIA && <>
+          {previews.length < MAX_PREVIEW_MEDIA && <>
             <CustomButton
               freed
               type="dark-faded"

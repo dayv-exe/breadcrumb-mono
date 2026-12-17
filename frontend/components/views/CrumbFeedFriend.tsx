@@ -83,7 +83,7 @@ export default function CrumbFeedFriend({ feedItem, friendId, simplified }: prop
     >
       <View>
         <CustomProfilePictureCircle
-          size={52}
+          size={50}
           flat
           userId={friendId}
           customStyle={{
@@ -116,7 +116,7 @@ export default function CrumbFeedFriend({ feedItem, friendId, simplified }: prop
             flexShrink: 1,
           }}
         >
-          <CustomLabel allowTruncate adaptToTheme bold={hasCrumb} fontSize={16} labelText={getDisplayName(friend, false)} />
+          <CustomLabel allowTruncate adaptToTheme bold={hasCrumb} fontSize={17} labelText={getDisplayName(friend, false)} />
           <View
             style={{
               marginTop: 2,
@@ -126,12 +126,12 @@ export default function CrumbFeedFriend({ feedItem, friendId, simplified }: prop
             }}
           >
             <View style={{
-              width: 12,
-              height: 12,
+              width: 14,
+              height: 14,
               backgroundColor: hasCrumb ? Colors.light.vibrantButton : "transparent",
-              borderRadius: 3,
+              borderRadius: 4,
               marginRight: 4,
-              borderWidth: 2,
+              borderWidth: 1.5,
               borderColor: Colors.light.vibrantButton,
             }} />
             <CustomLabel allowTruncate adaptToTheme bold={hasCrumb} fontSize={13} labelText={

@@ -1,22 +1,22 @@
 import { MAX_VIDEO_DURATION_MILLISECONDS } from "@/constants/appConstants";
 import { useCamera } from "@/hooks/useCamera";
 import { useMediaPermissions } from "@/hooks/usePermissions";
-import { useMediaStore } from "@/utils/mediaStore";
+import { usePreviewStore } from "@/utils/previewStore";
 import { useIsFocused } from "expo-router";
 import React from "react";
 import { useWindowDimensions, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Reanimated, {
-  Easing,
-  Extrapolation,
-  interpolate,
-  SharedValue,
-  useAnimatedProps,
-  useAnimatedReaction,
-  useAnimatedStyle,
-  useSharedValue,
-  withSequence,
-  withTiming
+    Easing,
+    Extrapolation,
+    interpolate,
+    SharedValue,
+    useAnimatedProps,
+    useAnimatedReaction,
+    useAnimatedStyle,
+    useSharedValue,
+    withSequence,
+    withTiming
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Camera, CameraDevice, CameraProps, useCameraFormat } from "react-native-vision-camera";
@@ -66,7 +66,7 @@ function CameraComponent({
   useFlash,
   setUseFlash,
 }: CameraViewType & CameraComponentType) {
-  const { isRecording } = useMediaStore(useShallow(s => ({
+  const { isRecording } = usePreviewStore(useShallow(s => ({
     isRecording: s.isRecording,
   })))
   const isFocused = useIsFocused()
@@ -244,7 +244,7 @@ export default function CameraView({
     requestMediaPermissions,
   } = useMediaPermissions();
 
-  const isRecording = useMediaStore(s => s.isRecording)
+  const isRecording = usePreviewStore(s => s.isRecording)
   const insetTop = useSafeAreaInsets().top
 
   const {

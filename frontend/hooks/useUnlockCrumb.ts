@@ -22,6 +22,7 @@ export function useUnlockCrumb() {
 
     let cancelled = false;
 
+    console.log("location change detected, getting nearby places id")
     getNearbyPlaces(coordinates.latitude, coordinates.longitude, coordinates.accuracy ?? 0)
       .then(places => {
         if (!cancelled) setFetched({ for: coordinates, places });

@@ -2,11 +2,10 @@ import { useBigActivityIndicator } from "@/components/modals/BigActivityIndicato
 import { useModal } from "@/components/modals/ModalContext";
 import { MAX_PREVIEW_MEDIA, MAX_VIDEO_DURATION_MILLISECONDS, MEDIA_FULL_MESSAGE } from "@/constants/appConstants";
 import { createLocalMedia, LocalMedia } from "@/constants/media";
-import { useMediaStore } from "@/utils/mediaStore";
+import { usePreviewStore } from "@/utils/previewStore";
 import * as ImagePicker from "expo-image-picker";
 import { useState } from "react";
 import { Alert, Platform, ScaledSize, useWindowDimensions } from "react-native";
-import { v4 as uuidv4 } from "uuid";
 import { useShallow } from "zustand/shallow";
 import { useMediaPermissions } from "./usePermissions";
 
@@ -46,10 +45,10 @@ function getImageResizeMode(imageWidth: number, imageHeight: number, screenDimen
 export const useImagePicker = (): UseImagePickerReturn => {
   const [image, setImage] = useState<LocalMedia | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const { add, media } = useMediaStore(useShallow(
+  // const { add } = useMedia()
+  const { previews } = usePreviewStore(useShallow(
     s => ({
-      add: s.add,
-      media: s.media,
+      previews: s.previews,
     })
   ));
   const screenDimensions = useWindowDimensions();
@@ -73,13 +72,10 @@ export const useImagePicker = (): UseImagePickerReturn => {
 
           return
         }
+        console.log("asset size: ", asset.fileSize)
         processed.push(
           createLocalMedia(
-            uuidv4(),
             asset.uri,
-            asset.type === "image" || asset.type === "livePhoto"
-              ? "photo"
-              : "video",
             {
               width: asset.width,
               height: asset.height,
@@ -95,7 +91,7 @@ export const useImagePicker = (): UseImagePickerReturn => {
     options?: ImagePickerOptions,
     addToMediaPreview: boolean = true,
   ): Promise<void> => {
-    if (media.length >= MAX_PREVIEW_MEDIA) {
+    if (previews.length >= MAX_PREVIEW_MEDIA) {
       showModal({
         message: MEDIA_FULL_MESSAGE,
         showCancelBtn: false,
@@ -135,11 +131,6 @@ export const useImagePicker = (): UseImagePickerReturn => {
       const processedImage = processImageResult(result);
       if (processedImage) {
         options?.onPictureChosen?.(processedImage[processedImage.length - 1])
-        if (addToMediaPreview) {
-          processedImage.map(m => {
-            add(m);
-          })
-        }
       }
 
       hideActivity()

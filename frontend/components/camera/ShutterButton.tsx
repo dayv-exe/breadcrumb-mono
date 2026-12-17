@@ -1,5 +1,5 @@
 import { MAX_PREVIEW_MEDIA } from "@/constants/appConstants";
-import { useMediaStore } from "@/utils/mediaStore";
+import { usePreviewStore } from "@/utils/previewStore";
 import { StyleSheet, TouchableOpacity, View } from "react-native";
 import { SharedValue } from "react-native-reanimated";
 import { useShallow } from "zustand/shallow";
@@ -15,10 +15,10 @@ type shutterProps = {
 }
 
 export default function ShutterButton({ recordingProgress, startRecording, stopRecording, takePhoto, multiCrumbEnabled }: shutterProps) {
-  const { isRecording, mediaPreview } = useMediaStore(
+  const { isRecording, previews } = usePreviewStore(
     useShallow(s => ({
       isRecording: s.isRecording,
-      mediaPreview: s.media,
+      previews: s.previews,
     }))
   )
   const { showModal, hideModal } = useModal()
@@ -29,7 +29,7 @@ export default function ShutterButton({ recordingProgress, startRecording, stopR
   }
 
   const handleCaptureMedia = (captureFunc: () => void) => {
-    if (mediaPreview.length >= MAX_PREVIEW_MEDIA) {
+    if (previews.length >= MAX_PREVIEW_MEDIA) {
       showModal({
         message: `Only ${MAX_PREVIEW_MEDIA} items max allowed!`,
         showCancelBtn: false,

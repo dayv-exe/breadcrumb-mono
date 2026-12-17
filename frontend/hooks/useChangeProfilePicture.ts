@@ -1,6 +1,6 @@
 import { extractBackendMsg } from "@/api/models/apiResponse";
 import { useModal } from "@/components/modals/ModalContext";
-import { LocalMedia, createLocalMedia } from "@/constants/media";
+import { LocalMedia, createLocalMedia, createUploadable } from "@/constants/media";
 import * as ImageManipulator from "expo-image-manipulator";
 import { useState } from "react";
 import { useUpdateProfilePicture } from "./queries/useUserApi";
@@ -40,26 +40,34 @@ export default function useChangeProfilePicture({ cleanUpFn }: useChangeProfileP
       .manipulate(image.raw)
       .crop({ originX, originY, width: size, height: size })
 
-    const original = (await context.renderAsync()).saveAsync({ compress: .8 })
-    const thumbnail = (await context.resize({ width: 150, height: 150 }).renderAsync()).saveAsync({ compress: .8 })
+    // const original = (await context.renderAsync()).saveAsync({ format: ImageManipulator.SaveFormat.JPEG })
+    const thumbnail = (await context.resize({ width: 200, height: 200 }).renderAsync()).saveAsync({ format: ImageManipulator.SaveFormat.JPEG })
+
+    const newProfilePicture = createLocalMedia(
+      (await thumbnail).uri,
+      { thumbnailUri: (await thumbnail).uri }
+    )
+
+    const uploadableProfilePic = createUploadable(
+      newProfilePicture.id,
+      "raw",
+      newProfilePicture.raw
+    )
+
+    const uploadableProfilePicThumb = createUploadable(
+      newProfilePicture.id,
+      "thumbnail",
+      newProfilePicture.thumbnail!
+    )
+
     try {
-      const file = await upload(
-        createLocalMedia(
-          "",
-          (await original).uri,
-          "profilePhoto",
-          { thumbnailUri: (await thumbnail).uri }
-        ))
+      const rawFile = await upload(uploadableProfilePic, "", true)
+      const thumbnailFile = await upload(uploadableProfilePicThumb, "", true)
 
       // to avoid conditional chaining inside try catch
-      let t = ""
-      if (file.thumbnail) {
-        t = file.thumbnail.storageKey
-      }
-
       await updateProfilePictureKey({
-        imageKey: file.raw.storageKey,
-        thumbnailKey: t
+        imageKey: rawFile.storageKey,
+        thumbnailKey: thumbnailFile.storageKey
       })
 
       cleanUpFunction()

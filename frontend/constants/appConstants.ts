@@ -1,6 +1,9 @@
 import { Easing } from "react-native-reanimated";
 import Toast from "react-native-toast-message";
 
+const kib = 1 << 10
+const mib = 1 << 20
+
 export const SUGGESTED_EMAIL_DOMAINS = ["@gmail.com", "@icloud.com",];
 export const MAX_AGE = 120;
 export const MIN_AGE = 13;
@@ -25,11 +28,15 @@ export const S3_PROCESSED_MEDIA_DIR = "uploads/processed"
 export const LOCAL_DATABASE_NAME = "app.db"
 export const RADIUS_OF_EARTH_M = 6_371_000
 export const DEFAULT_ZOOM_LEVEL = 12.5
+export const DEFAULT_CLOSE_ZOOM_LEVEL = 17
 export const MIN_ZOOM = DEFAULT_ZOOM_LEVEL
 export const MAX_ZOOM = 18
 export const MAX_PITCH = 45
 export const MIN_PITCH = 0
-export const MAX_CRUMB_PHOTO_EDGE = 2048
+export const MAX_PHOTO_EDGE = 1440
+export const MAX_THUMBNAIL_UPLOAD_SIZE = 100 * kib
+export const MAX_PHOTO_UPLOAD_SIZE = 500 * kib
+export const MAX_VIDEO_UPLOAD_SIZE = 50 * mib
 
 export const STATUS_FRIENDS = "true";
 export const STATUS_REQUESTED = "requested";
