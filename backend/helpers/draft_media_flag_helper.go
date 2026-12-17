@@ -65,7 +65,7 @@ func (m *DraftMediaFlagHelper) DeleteDraftMedia(userid string, storageKeys []str
 
 		cond, err := expression.NewBuilder().WithCondition(
 			expression.AttributeExists(
-				expression.Name("pk"),
+				expression.Name("mediaKey"),
 			),
 		).Build()
 

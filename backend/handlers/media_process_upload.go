@@ -35,15 +35,11 @@ func HandleProcessUpload(ctx context.Context, event events.EventBridgeEvent) err
 		return nil
 	}
 
-	draftHelper := helpers.NewDraftMediaFlagHelper(ctx)
-	err = draftHelper.PutNewDraftMediaFlag(userid, details.Object.Key)
+	err = helpers.NewDraftMediaFlagHelper(ctx).PutNewDraftMediaFlag(userid, details.Object.Key)
+
 	if err != nil {
 		return err
 	}
 
 	return nil
-}
-
-func handleProcessFile() {
-
 }
