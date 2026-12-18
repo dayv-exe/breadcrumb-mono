@@ -63,20 +63,18 @@ func (m *DraftMediaFlagHelper) DeleteDraftMedia(userid string, storageKeys []str
 	for _, sKey := range storageKeys {
 		key := models.GetMediaDraftFlagKey(userid, sKey)
 
-		cond, err := expression.NewBuilder().WithCondition(
+		expr, err := expression.NewBuilder().WithCondition(
 			expression.AttributeExists(
-				expression.Name("mediaKey"),
+				expression.Name("pk"),
 			),
 		).Build()
 
 		if err != nil {
 			errs = append(errs, err)
-			break
 		}
 
-		if err = DeleteItem(helper, &key, cond.Condition()); err != nil {
+		if err = DeleteItem(helper, &key, &expr); err != nil {
 			errs = append(errs, err)
-			break
 		}
 
 		if err := NewS3Helper(m.Ctx).DeleteObj(sKey); err != nil {
