@@ -52,10 +52,10 @@ const enqueue = (id: string, part: UploadablePart, uri: string) =>
   })
 
 const dequeue = (id: string, part: UploadablePart) => {
-  updateQueue((q) => q.delete(uploadKey(id, part)))
   deleteDraftMedia([
     useUploadStore.getState().queue.get(uploadKey(id, part))?.storageKey ?? ""
   ])
+  updateQueue((q) => q.delete(uploadKey(id, part)))
 }
 
 export const mediaActions: UseMediaState = {

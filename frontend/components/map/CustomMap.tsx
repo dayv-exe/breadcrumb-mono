@@ -1,5 +1,6 @@
 import { SelectedLocation } from "@/api/models/locationTypes";
 import { RetrieveResponse } from "@/api/models/placeSearch";
+import { DEFAULT_ZOOM_LEVEL } from "@/constants/appConstants";
 import { Colors } from "@/constants/Colors";
 import { convertCoordinatesToNumberTuple, convertNumberTupleToCoordinates } from "@/constants/mapFunctions";
 import { useColorScheme } from "@/hooks/useColorScheme.web";
@@ -103,7 +104,7 @@ export default function CustomMap({
   cameraRef,
   selectedLocation,
   centerCoordinate,
-  zoomLevel = 14,
+  zoomLevel = DEFAULT_ZOOM_LEVEL,
   pitch = 0,
   onMapPress = () => { },
   onMapLongPress = () => { },

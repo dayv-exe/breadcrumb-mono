@@ -300,7 +300,6 @@ export default function MapScreen() {
         selectedLocation={selectedLocation}
         mapRef={mapRef}
         cameraRef={mapCamRef}
-        zoomLevel={12.25}
         useSatellite={useSatellite}
         maxZoomLvlToDark={1.5}
         setForceDark={setForceDark}
