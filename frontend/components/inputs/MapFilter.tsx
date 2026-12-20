@@ -98,7 +98,6 @@ export default function MapFilter({ forceDark }: props) {
               shadowOffset: { height: 2, width: 2, },
               shadowOpacity: OPACITY,
               shadowRadius: 2,
-              marginBottom: 5,
               elevation: ELEVATION,
               marginRight: 8,
               backgroundColor: bgCol,

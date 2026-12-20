@@ -537,10 +537,10 @@ export default function CustomMap({
               filter={["!", ["has", "point_count"]]}
               style={{
                 iconImage: ["get", "profilePicture"],
-                iconSize: .290,
+                iconSize: .24,
                 iconAllowOverlap: true,
                 iconAnchor: 'center',
-                iconOffset: [0, -13],
+                iconOffset: [1, -15],
                 iconIgnorePlacement: true,
               }}
             />

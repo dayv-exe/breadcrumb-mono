@@ -128,7 +128,7 @@ export default function CrumbView(props: props) {
             right: 5,
             top: 50,
             padding: 5,
-            backgroundColor: "rgba(0, 0, 0, .175)"
+            backgroundColor: props.LocalMedia.filterEnabled ? Colors.light.darkenVibrant : "rgba(0, 0, 0, .175)"
           }}
           freed
           debounceTime={0}
