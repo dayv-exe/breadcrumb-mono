@@ -23,7 +23,9 @@ function ShareProgress() {
   const uploadedCount = useUploadStore(
     s => s.queue.values().filter(u => u.status === "complete").toArray().length
   )
-  return <CrumbsUploadingIndicator totalCount={totalCount} uploadedCount={uploadedCount} />
+  return (
+    <CrumbsUploadingIndicator totalCount={totalCount} uploadedCount={uploadedCount} />
+  )
 }
 
 export function useShareCrumb({ onError, onSuccess }: ShareCrumbOptions): ShareCrumbState {
@@ -45,8 +47,8 @@ export function useShareCrumb({ onError, onSuccess }: ShareCrumbOptions): ShareC
 
   useEffect(() => {
     const sharingComplete = () => {
-      sharingRef.current = false
       hideModal()
+      sharingRef.current = false
       setIsPending(false)
       clearMedia()
       onSuccess()

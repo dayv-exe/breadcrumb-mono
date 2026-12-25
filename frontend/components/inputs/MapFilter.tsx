@@ -1,14 +1,14 @@
 import { Colors } from "@/constants/Colors";
 import { useColorScheme } from "@/hooks/useColorScheme.web";
 import { useThemeColor } from "@/hooks/useThemeColor";
-import { Image, ScrollView, View } from "react-native";
+import { Image, ScrollView, TextStyle, View } from "react-native";
 import CustomButton from "../buttons/CustomButton";
 import CustomLabel from "../CustomLabel";
 
 const OPACITY = 0
 const ELEVATION = 0
-const FONT_WEIGHT = "600"
-const FONT_OPACITY = .775
+const FONT_WEIGHT: TextStyle["fontWeight"] = "600"
+const FONT_OPACITY = .8
 const FONT_SIZE = 12
 
 interface props {
@@ -49,6 +49,14 @@ const getIcon = (name: keyof typeof icons, isDarkMode?: boolean) => {
   return icons[name][theme]
 }
 
+// const FILTERS: Filter[] = [
+//   { labelText: "Nearby", },
+//   { labelText: "Unopened", },
+//   { labelText: "Sent", },
+//   { labelText: "Private", },
+//   { labelText: "Friend requests", },
+// ]
+
 const FILTERS: Filter[] = [
   { labelText: "📬 Unopened", },
   { labelText: "🎯 Nearby", },
@@ -57,13 +65,7 @@ const FILTERS: Filter[] = [
   { labelText: "👋 Friend requests", },
 ]
 
-// const FILTERS: Filter[] = [
-//   { labelText: "Unopened", iconName: "unopened" },
-//   { labelText: "Nearby", iconName: "nearby" },
-//   { labelText: "Sent", iconName: "sent" },
-//   { labelText: "Private", iconName: "private" },
-//   { labelText: "Friend requests", iconName: "friendRequests" },
-// ]
+// S
 
 export default function MapFilter({ forceDark }: props) {
   const themeBgCol = useThemeColor({}, "background")

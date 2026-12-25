@@ -104,7 +104,7 @@ export default function CrumbView(props: props) {
             ...StyleSheet.absoluteFill,
             boxShadow: [
 
-              { inset: true, offsetX: 0, offsetY: 0, blurRadius: borderThickness / 2.5, color: "rgba(0,0,0, .25)" },
+              { inset: true, offsetX: 0, offsetY: 0, blurRadius: borderThickness / 2.5, color: "rgba(0,0,0, 0)" },
             ],
           }}
         />
@@ -173,7 +173,7 @@ export default function CrumbView(props: props) {
             textAlignVertical: "center",
             textAlign: "center",
             paddingHorizontal: borderThickness,
-            fontSize: (caption?.length ?? 0) > 0 ? (size / 17) : (size / 20),
+            fontSize: size / 17,
             color: Colors.light.text,
             width: "100%",
           }}

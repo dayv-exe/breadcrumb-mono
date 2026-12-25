@@ -239,10 +239,11 @@ export default function MapScreen() {
               marginBottom: 15,
             }}
           >
-            <CustomLabel width="auto" padding={0} adaptToTheme labelText={"Map"} fontSize={27} customStyle={{
+            <CustomLabel width="auto" padding={0} adaptToTheme allowTruncate labelText={"Map"} fontSize={27} customStyle={{
               color: getHeaderColors().fgColor,
-              fontWeight: "500",
+              fontWeight: "600",
               marginRight: 10,
+              letterSpacing: 1.7,
             }}
             />
             {mailbox === "received" && <View
