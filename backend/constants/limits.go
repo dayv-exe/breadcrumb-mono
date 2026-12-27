@@ -67,9 +67,9 @@ var ALLOWED_LABELS = []string{
 }
 
 var ALLOWED_UPLOADABLE_PART = []string{
-	"raw",
-	"thumbnail",
-	"filtered",
+	UPLOADABLE_PART_RAW,
+	UPLOADABLE_PART_THUMBNAIL,
+	UPLOADABLE_PART_FILTERED,
 }
 
 var ALLOWED_FILE_TYPES = map[string]struct{}{

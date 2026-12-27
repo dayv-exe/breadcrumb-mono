@@ -22,10 +22,7 @@ func HandlePresignProfilePictureUrl(ctx context.Context, req events.APIGatewayV2
 
 	s3Helper := helpers.NewS3Helper(ctx)
 
-	if !slices.Contains(slices.DeleteFunc(constants.ALLOWED_UPLOADABLE_PART, func(e string) bool {
-		return e == constants.UPLOADABLE_PART_FILTERED
-	}), body.File.Part) {
-		// accept every part except filtered
+	if !slices.Contains(constants.ALLOWED_UPLOADABLE_PART, body.File.Part) || body.File.Part == constants.UPLOADABLE_PART_FILTERED {
 		return models.InvalidRequestErrorResponse("Cannot use filtered part for profile pictures!"), nil
 	}
 
